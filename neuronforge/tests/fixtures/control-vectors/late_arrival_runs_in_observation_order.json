@@ -1,0 +1,63 @@
+{
+  "name": "late_arrival_runs_in_observation_order",
+  "description": "ordering across scans is observation order",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 5,
+          "command": "pause"
+        }
+      ],
+      "expect": {
+        "state": "PAUSED",
+        "effects": [
+          {
+            "effect": "pause"
+          }
+        ],
+        "acks": [
+          {
+            "id": 5,
+            "result": "applied",
+            "state_after": "PAUSED",
+            "ctl_seq": 1
+          }
+        ]
+      }
+    },
+    {
+      "commands": [
+        {
+          "id": 3,
+          "command": "resume"
+        }
+      ],
+      "expect": {
+        "state": "RUNNING",
+        "effects": [
+          {
+            "effect": "resume"
+          }
+        ],
+        "acks": [
+          {
+            "id": 3,
+            "result": "applied",
+            "state_after": "RUNNING",
+            "ctl_seq": 2
+          }
+        ]
+      }
+    }
+  ]
+}

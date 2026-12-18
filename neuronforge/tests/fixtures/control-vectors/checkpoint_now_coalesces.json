@@ -1,0 +1,48 @@
+{
+  "name": "checkpoint_now_coalesces",
+  "description": "two requests, one checkpoint",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "checkpoint_now"
+        },
+        {
+          "id": 2,
+          "command": "checkpoint_now"
+        }
+      ],
+      "expect": {
+        "state": "RUNNING",
+        "effects": [
+          {
+            "effect": "checkpoint"
+          }
+        ],
+        "acks": [
+          {
+            "id": 1,
+            "result": "applied",
+            "state_after": "RUNNING"
+          },
+          {
+            "id": 2,
+            "result": "noop",
+            "state_after": "RUNNING",
+            "reason": "coalesced"
+          }
+        ]
+      }
+    }
+  ]
+}

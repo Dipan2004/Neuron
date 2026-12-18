@@ -1,0 +1,39 @@
+{
+  "name": "pause_running",
+  "description": "RUNNING + pause => PAUSED",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "pause"
+        }
+      ],
+      "expect": {
+        "state": "PAUSED",
+        "effects": [
+          {
+            "effect": "pause"
+          }
+        ],
+        "acks": [
+          {
+            "id": 1,
+            "result": "applied",
+            "state_after": "PAUSED",
+            "ctl_seq": 1
+          }
+        ]
+      }
+    }
+  ]
+}

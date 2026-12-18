@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:inspection:1",
+  "title": "Inspection request and result v1",
+  "description": "inspections/<inspection_id>/request.json and result.json. Never written to events.jsonl.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "inspection_id",
+        "run_id",
+        "checkpoint",
+        "probe_id",
+        "capture",
+        "layers",
+        "heads",
+        "max_tokens"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "request"
+        },
+        "inspection_id": {
+          "type": "string",
+          "pattern": "^insp_[0-9a-z]{3,32}$"
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "checkpoint": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "latest"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "step"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "step"
+                },
+                "step": {
+                  "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "max_age_steps"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "fresh"
+                },
+                "max_age_steps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Reuse an existing checkpoint at most this many steps old instead of forcing a new one."
+                }
+              }
+            }
+          ]
+        },
+        "probe_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+        },
+        "capture": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "attention_probs",
+              "activation_stats",
+              "residual_stats",
+              "logits"
+            ]
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "heads": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "inspection_id",
+        "status",
+        "checkpoint_step",
+        "checkpoint_source",
+        "files"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "result"
+        },
+        "inspection_id": {
+          "type": "string",
+          "pattern": "^insp_[0-9a-z]{3,32}$"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "checkpoint_step": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "checkpoint_source": {
+          "enum": [
+            "existing",
+            "fresh",
+            null
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:neuronforge:schema:common:1#/$defs/relpath"
+          }
+        },
+        "adjustments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every automatic reduction applied (fewer layers, shorter probe, ...)."
+        }
+      }
+    }
+  }
+}

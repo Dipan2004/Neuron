@@ -1,0 +1,55 @@
+{
+  "name": "two_stops_merge_checkpoint_flag_with_or",
+  "description": "never lose a requested checkpoint",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "stop",
+          "args": {
+            "checkpoint": false
+          }
+        },
+        {
+          "id": 2,
+          "command": "stop",
+          "args": {
+            "checkpoint": true
+          }
+        }
+      ],
+      "expect": {
+        "state": "STOPPING",
+        "effects": [
+          {
+            "effect": "stop",
+            "checkpoint": true
+          }
+        ],
+        "acks": [
+          {
+            "id": 1,
+            "result": "applied",
+            "state_after": "STOPPING"
+          },
+          {
+            "id": 2,
+            "result": "noop",
+            "state_after": "STOPPING",
+            "reason": "already_stopping"
+          }
+        ]
+      }
+    }
+  ]
+}

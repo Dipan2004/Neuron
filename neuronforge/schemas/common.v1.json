@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:common:1",
+  "title": "Common definitions v1",
+  "description": "Shared definitions. Integers above 2^53 MUST be encoded as decimal strings (see big_uint).",
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "run_id": { "type": "string", "pattern": "^run_[0-9a-z]{3,32}$" },
+    "ulid": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$" },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "seq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "step": { "type": "integer", "minimum": 0 },
+    "big_uint": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,38})$" },
+    "safe_basename": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,98}$",
+      "not": { "pattern": "\\.\\." }
+    },
+    "relpath": {
+      "type": "string",
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]*$",
+      "not": { "anyOf": [ { "pattern": "\\.\\." }, { "pattern": "//" }, { "pattern": "^/" } ] }
+    },
+    "dtype": { "enum": ["fp32", "fp16", "bf16", "int64", "int32", "uint8", "bool"] },
+    "dim": { "oneOf": [ { "type": "integer", "minimum": 1 }, { "type": "string", "pattern": "^[A-Z][A-Za-z0-9_]*$" } ] },
+    "shape": { "type": "array", "items": { "$ref": "#/$defs/dim" }, "maxItems": 8 },
+    "concrete_shape": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "maxItems": 8 }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "checkpoint_now_while_paused",
+  "description": "allowed in PAUSED",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "PAUSED",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "checkpoint_now"
+        }
+      ],
+      "expect": {
+        "state": "PAUSED",
+        "effects": [
+          {
+            "effect": "checkpoint"
+          }
+        ],
+        "acks": [
+          {
+            "id": 1,
+            "result": "applied",
+            "state_after": "PAUSED"
+          }
+        ]
+      }
+    }
+  ]
+}

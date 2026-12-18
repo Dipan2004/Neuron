@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info:
+  title: NEURON Studio API
+  version: 1.0.0-draft
+  description: >
+    Draft contract for M5. Bodies marked x-schema are defined by that file in schemas/.
+    The server binds to 127.0.0.1 only. Every request needs the per-session secret (bearer token or cookie),
+    and the server rejects any Origin or Host other than its own.
+servers: [{url: "http://127.0.0.1:7331/api/v1"}]
+security: [{sessionToken: []}, {sessionCookie: []}]
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      responses: {"200": {description: Server is up, content: {application/json: {schema: {$ref: "#/components/schemas/Health"}}}}}
+  /runs:
+    get:
+      operationId: listRuns
+      responses: {"200": {description: Runs, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/RunSummary"}}}}}}
+  /runs/{run_id}:
+    parameters: [{$ref: "#/components/parameters/RunId"}]
+    get:
+      operationId: getRun
+      responses:
+        "200": {description: Run, content: {application/json: {schema: {$ref: "#/components/schemas/RunSummary"}}}}
+        "404": {$ref: "#/components/responses/Error"}
+  /runs/{run_id}/commands:
+    parameters: [{$ref: "#/components/parameters/RunId"}]
+    post:
+      operationId: postCommand
+      description: Publishes a control file. 202 means published, not applied. Watch for the control.ack event with this cmd_id.
+      requestBody: {required: true, content: {application/json: {schema: {type: object, x-schema: control-command.v1.json}}}}
+      responses:
+        "202": {description: Published, content: {application/json: {schema: {type: object, required: [cmd_id], properties: {cmd_id: {type: string}}}}}}
+        "409": {$ref: "#/components/responses/Error"}
+  /runs/{run_id}/metrics:
+    parameters: [{$ref: "#/components/parameters/RunId"}]
+    get:
+      operationId: getMetrics
+      description: Min/max bucketed above max_points, so spikes survive downsampling.
+      parameters:
+        - {name: max_points, in: query, schema: {type: integer, minimum: 10, maximum: 10000, default: 2000}}
+      responses: {"200": {description: Series, content: {application/json: {schema: {type: object}}}}}
+  /runs/{run_id}/checkpoints:
+    parameters: [{$ref: "#/components/parameters/RunId"}]
+    get:
+      operationId: listCheckpoints
+      responses: {"200": {description: Manifests, content: {application/json: {schema: {type: array, items: {type: object, x-schema: checkpoint-manifest.v1.json}}}}}}
+  /runs/{run_id}/inspections:
+    parameters: [{$ref: "#/components/parameters/RunId"}]
+    post:
+      operationId: postInspection
+      requestBody: {required: true, content: {application/json: {schema: {type: object, x-schema: inspection.v1.json}}}}
+      responses:
+        "202": {description: Queued}
+        "429": {$ref: "#/components/responses/Error"}
+  /compile:
+    post:
+      operationId: compileConfig
+      description: Forwards to the compile helper and returns its ModelSpec bytes unmodified.
+      requestBody: {required: true, content: {application/json: {schema: {type: object}}}}
+      responses:
+        "200": {description: ModelSpec, content: {application/json: {schema: {type: object, x-schema: modelspec.v1.json}}}}
+        "422": {$ref: "#/components/responses/Error"}
+        "503": {$ref: "#/components/responses/Error"}
+  /runs/{run_id}/events:
+    parameters: [{$ref: "#/components/parameters/RunId"}]
+    get:
+      operationId: streamEvents
+      description: >
+        WebSocket upgrade. Each text frame is one event.v1 line, or {"resync":true}
+        when the cursor is invalid or the client is too slow.
+      parameters:
+        - {name: from_seq, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      responses: {"101": {description: Switching protocols}, "404": {$ref: "#/components/responses/Error"}}
+components:
+  securitySchemes:
+    sessionToken: {type: http, scheme: bearer}
+    # Browsers cannot set headers on a WebSocket upgrade, so Studio uses an HttpOnly, SameSite=Strict cookie.
+    sessionCookie: {type: apiKey, in: cookie, name: neuronforge_session}
+  parameters:
+    RunId: {name: run_id, in: path, required: true, schema: {type: string, pattern: "^run_[0-9a-z]{3,32}$"}}
+  responses:
+    Error: {description: Error, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  schemas:
+    Error: {type: object, required: [code, message], properties: {code: {type: string}, message: {type: string}}}
+    Health: {type: object, required: [status, api_version], properties: {status: {const: ok}, api_version: {const: 1}}}
+    RunSummary:
+      type: object
+      required: [run_id, name, state, attempt, last_seq, trust]
+      properties:
+        run_id: {type: string}
+        name: {type: string}
+        state: {enum: [CREATED, STARTING, RUNNING, PAUSED, STOPPING, STOPPED, COMPLETED, FAILED, CRASHED, LOST]}
+        attempt: {type: integer}
+        last_seq: {type: integer}
+        trust: {enum: [local, imported]}

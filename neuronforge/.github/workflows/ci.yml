@@ -1,0 +1,36 @@
+name: ci
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        cell:
+          - {python: "3.12", torch: "2.10.0", numpy: "2.0.2"}
+          - {python: "3.13", torch: "2.14.1", numpy: "2.4.6"}
+          - {python: "3.14", torch: "2.16.0", numpy: "2.5.5"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.cell.python }}"}
+      - if: runner.os == 'Linux'
+        run: pip install torch==${{ matrix.cell.torch }} --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev,torch]" torch==${{ matrix.cell.torch }} numpy==${{ matrix.cell.numpy }}
+      - run: pytest -q
+      - name: Fixtures are up to date
+        shell: bash
+        run: |
+          python tools/build_fixtures.py && python tools/build_control_vectors.py
+          git diff --exit-code
+  rust-probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo run --release --manifest-path tests/probes/eventlog-rs/Cargo.toml -- check tests/fixtures/event-stream

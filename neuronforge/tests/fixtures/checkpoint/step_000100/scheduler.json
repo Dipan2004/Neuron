@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "type": "constant",
+  "config": {
+    "lr": 0.0003
+  },
+  "last_step": 100
+}

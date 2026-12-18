@@ -1,0 +1,45 @@
+{
+  "name": "resume_then_pause_same_batch_from_paused",
+  "description": "last desired state wins",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "PAUSED",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "resume"
+        },
+        {
+          "id": 2,
+          "command": "pause"
+        }
+      ],
+      "expect": {
+        "state": "PAUSED",
+        "effects": [],
+        "acks": [
+          {
+            "id": 1,
+            "result": "superseded",
+            "state_after": "PAUSED",
+            "superseded_by": 2
+          },
+          {
+            "id": 2,
+            "result": "noop",
+            "state_after": "PAUSED",
+            "reason": "already_paused"
+          }
+        ]
+      }
+    }
+  ]
+}

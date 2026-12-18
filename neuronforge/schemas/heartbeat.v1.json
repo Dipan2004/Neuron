@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:heartbeat:1",
+  "title": "Heartbeat v1",
+  "description": "heartbeat.json, replaced atomically by the worker about every 2 s. pid is the worker's own os.getpid(), never the pid returned by the spawner.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "run_id",
+    "attempt",
+    "hostname",
+    "pid",
+    "process_start_time",
+    "ts",
+    "last_seq",
+    "step",
+    "last_step_ts",
+    "state",
+    "detach"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "run_id": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+    },
+    "attempt": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+    },
+    "hostname": {
+      "type": "string"
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "process_start_time": {
+      "type": "number",
+      "description": "OS process creation time, Unix seconds (psutil create_time). Guards against pid reuse."
+    },
+    "ts": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+    },
+    "last_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_step_ts": {
+      "anyOf": [
+        {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "STARTING",
+        "RUNNING",
+        "PAUSED",
+        "STOPPING",
+        "STOPPED",
+        "COMPLETED",
+        "FAILED"
+      ]
+    },
+    "detach": {
+      "enum": [
+        "detached",
+        "job_bound",
+        "in_process"
+      ],
+      "description": "job_bound: Windows refused breakaway, so closing the parent may kill the worker (ADR-0006)."
+    }
+  }
+}

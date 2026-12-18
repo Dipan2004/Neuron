@@ -1,0 +1,746 @@
+{
+  "valid": {
+    "hello": {
+      "v": 1,
+      "id": 1,
+      "method": "hello",
+      "params": {}
+    },
+    "compile": {
+      "v": 1,
+      "id": 1,
+      "method": "compile",
+      "params": {
+        "config": {
+          "vocab_size": 64
+        }
+      }
+    },
+    "ok": {
+      "v": 1,
+      "id": 1,
+      "result": {
+        "spec": {
+          "schema_version": 1,
+          "kind": "decoder_lm",
+          "compiler": {
+            "name": "neuronforge-fixture",
+            "version": "0.0.0"
+          },
+          "config": {
+            "vocab_size": 64,
+            "hidden_size": 16,
+            "num_layers": 2,
+            "num_heads": 2,
+            "sequence_length": 32,
+            "ffn_multiplier": 4,
+            "activation": "gelu",
+            "norm": {
+              "type": "rmsnorm",
+              "eps": 1e-05,
+              "elementwise_affine": true,
+              "bias": false
+            },
+            "positional_encoding": "learned",
+            "attention_impl": "sdpa",
+            "bias": {
+              "attention": false,
+              "mlp": false,
+              "lm_head": false
+            },
+            "dropout": {
+              "embedding": 0.0,
+              "attention": 0.0,
+              "residual": 0.0
+            },
+            "tie_word_embeddings": true,
+            "seed": 1337
+          },
+          "dims": {
+            "vocab": 64,
+            "d_model": 16,
+            "n_layers": 2,
+            "n_heads": 2,
+            "head_dim": 8,
+            "d_ff": 64,
+            "seq_len": 32
+          },
+          "init": {
+            "policy": "neuron_gpt_v1",
+            "seed": 1337
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "tok_emb",
+                "kind": "module",
+                "type": "embedding",
+                "in": [
+                  [
+                    "B",
+                    "T"
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "pos_emb",
+                "kind": "module",
+                "type": "embedding",
+                "in": [
+                  [
+                    "T"
+                  ]
+                ],
+                "out": [
+                  [
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "embed_add",
+                "kind": "op",
+                "type": "add",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ],
+                  [
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.0.ln1",
+                "kind": "module",
+                "type": "rmsnorm",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.0.attn",
+                "kind": "module",
+                "type": "causal_self_attention",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.0.attn_add",
+                "kind": "op",
+                "type": "add",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ],
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.0.ln2",
+                "kind": "module",
+                "type": "rmsnorm",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.0.mlp",
+                "kind": "module",
+                "type": "mlp_gelu",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.0.mlp_add",
+                "kind": "op",
+                "type": "add",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ],
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.1.ln1",
+                "kind": "module",
+                "type": "rmsnorm",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.1.attn",
+                "kind": "module",
+                "type": "causal_self_attention",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.1.attn_add",
+                "kind": "op",
+                "type": "add",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ],
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.1.ln2",
+                "kind": "module",
+                "type": "rmsnorm",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.1.mlp",
+                "kind": "module",
+                "type": "mlp_gelu",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "blocks.1.mlp_add",
+                "kind": "op",
+                "type": "add",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ],
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "ln_f",
+                "kind": "module",
+                "type": "rmsnorm",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ]
+              },
+              {
+                "id": "lm_head",
+                "kind": "module",
+                "type": "linear",
+                "in": [
+                  [
+                    "B",
+                    "T",
+                    16
+                  ]
+                ],
+                "out": [
+                  [
+                    "B",
+                    "T",
+                    64
+                  ]
+                ]
+              }
+            ],
+            "edges": [
+              [
+                "tok_emb",
+                "embed_add"
+              ],
+              [
+                "pos_emb",
+                "embed_add"
+              ],
+              [
+                "embed_add",
+                "blocks.0.ln1"
+              ],
+              [
+                "blocks.0.ln1",
+                "blocks.0.attn"
+              ],
+              [
+                "blocks.0.attn",
+                "blocks.0.attn_add"
+              ],
+              [
+                "embed_add",
+                "blocks.0.attn_add"
+              ],
+              [
+                "blocks.0.attn_add",
+                "blocks.0.ln2"
+              ],
+              [
+                "blocks.0.ln2",
+                "blocks.0.mlp"
+              ],
+              [
+                "blocks.0.mlp",
+                "blocks.0.mlp_add"
+              ],
+              [
+                "blocks.0.attn_add",
+                "blocks.0.mlp_add"
+              ],
+              [
+                "blocks.0.mlp_add",
+                "blocks.1.ln1"
+              ],
+              [
+                "blocks.1.ln1",
+                "blocks.1.attn"
+              ],
+              [
+                "blocks.1.attn",
+                "blocks.1.attn_add"
+              ],
+              [
+                "blocks.0.mlp_add",
+                "blocks.1.attn_add"
+              ],
+              [
+                "blocks.1.attn_add",
+                "blocks.1.ln2"
+              ],
+              [
+                "blocks.1.ln2",
+                "blocks.1.mlp"
+              ],
+              [
+                "blocks.1.mlp",
+                "blocks.1.mlp_add"
+              ],
+              [
+                "blocks.1.attn_add",
+                "blocks.1.mlp_add"
+              ],
+              [
+                "blocks.1.mlp_add",
+                "ln_f"
+              ],
+              [
+                "ln_f",
+                "lm_head"
+              ]
+            ]
+          },
+          "params": [
+            {
+              "name": "tok_emb.weight",
+              "shape": [
+                64,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "embedding",
+              "trainable": true,
+              "aliases": [
+                "lm_head.weight"
+              ],
+              "init_role": "embedding"
+            },
+            {
+              "name": "pos_emb.weight",
+              "shape": [
+                32,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "embedding",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "embedding"
+            },
+            {
+              "name": "blocks.0.ln1.weight",
+              "shape": [
+                16
+              ],
+              "dtype": "fp32",
+              "group": "norm",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "norm_weight"
+            },
+            {
+              "name": "blocks.0.attn.qkv.weight",
+              "shape": [
+                48,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "attention",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear"
+            },
+            {
+              "name": "blocks.0.attn.proj.weight",
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "attention",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear_residual_out"
+            },
+            {
+              "name": "blocks.0.ln2.weight",
+              "shape": [
+                16
+              ],
+              "dtype": "fp32",
+              "group": "norm",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "norm_weight"
+            },
+            {
+              "name": "blocks.0.mlp.fc.weight",
+              "shape": [
+                64,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "mlp",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear"
+            },
+            {
+              "name": "blocks.0.mlp.proj.weight",
+              "shape": [
+                16,
+                64
+              ],
+              "dtype": "fp32",
+              "group": "mlp",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear_residual_out"
+            },
+            {
+              "name": "blocks.1.ln1.weight",
+              "shape": [
+                16
+              ],
+              "dtype": "fp32",
+              "group": "norm",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "norm_weight"
+            },
+            {
+              "name": "blocks.1.attn.qkv.weight",
+              "shape": [
+                48,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "attention",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear"
+            },
+            {
+              "name": "blocks.1.attn.proj.weight",
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "attention",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear_residual_out"
+            },
+            {
+              "name": "blocks.1.ln2.weight",
+              "shape": [
+                16
+              ],
+              "dtype": "fp32",
+              "group": "norm",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "norm_weight"
+            },
+            {
+              "name": "blocks.1.mlp.fc.weight",
+              "shape": [
+                64,
+                16
+              ],
+              "dtype": "fp32",
+              "group": "mlp",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear"
+            },
+            {
+              "name": "blocks.1.mlp.proj.weight",
+              "shape": [
+                16,
+                64
+              ],
+              "dtype": "fp32",
+              "group": "mlp",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "linear_residual_out"
+            },
+            {
+              "name": "ln_f.weight",
+              "shape": [
+                16
+              ],
+              "dtype": "fp32",
+              "group": "norm",
+              "trainable": true,
+              "aliases": [],
+              "init_role": "norm_weight"
+            }
+          ],
+          "buffers": [],
+          "state_dict_keys": [
+            "blocks.0.attn.proj.weight",
+            "blocks.0.attn.qkv.weight",
+            "blocks.0.ln1.weight",
+            "blocks.0.ln2.weight",
+            "blocks.0.mlp.fc.weight",
+            "blocks.0.mlp.proj.weight",
+            "blocks.1.attn.proj.weight",
+            "blocks.1.attn.qkv.weight",
+            "blocks.1.ln1.weight",
+            "blocks.1.ln2.weight",
+            "blocks.1.mlp.fc.weight",
+            "blocks.1.mlp.proj.weight",
+            "lm_head.weight",
+            "ln_f.weight",
+            "pos_emb.weight",
+            "tok_emb.weight"
+          ],
+          "estimates": {
+            "param_count": 7760,
+            "weights_bytes_fp32": 31040,
+            "adamw_state_bytes_fp32": 62080
+          },
+          "fingerprint": "sha256:91263dd175bd66fd3cb0a53c6211fc65fd9c881b632daa6ee062d52c3a01db16"
+        }
+      }
+    },
+    "config_error": {
+      "v": 1,
+      "id": 1,
+      "error": {
+        "code": "E_CONFIG_INVALID",
+        "message": "num_heads must divide hidden_size",
+        "fields": [
+          {
+            "path": "num_heads",
+            "message": "3 does not divide 256"
+          }
+        ]
+      }
+    }
+  },
+  "invalid": {
+    "result_and_error": {
+      "v": 1,
+      "id": 1,
+      "result": {
+        "bye": true
+      },
+      "error": {
+        "code": "E_INTERNAL",
+        "message": "x"
+      }
+    },
+    "compile_without_config": {
+      "v": 1,
+      "id": 1,
+      "method": "compile",
+      "params": {}
+    },
+    "neither": {
+      "v": 1,
+      "id": 1
+    }
+  }
+}

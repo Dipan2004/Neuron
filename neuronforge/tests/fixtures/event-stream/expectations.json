@@ -1,0 +1,13 @@
+{
+  "clean.jsonl":                          {"status": "clean",    "last_seq": 10, "valid_len_is_size_of": "clean.jsonl"},
+  "empty.jsonl":                          {"status": "clean",    "last_seq": 0,  "valid_len": 0},
+  "two_attempts_continuous_seq.jsonl":    {"status": "clean",    "last_seq": 8},
+  "torn_partial_json.jsonl":              {"status": "repaired", "last_seq": 10, "truncated_bytes": 37, "valid_len_is_size_of": "clean.jsonl"},
+  "torn_no_newline_but_valid_json.jsonl": {"status": "repaired", "last_seq": 10, "valid_len_is_size_of": "clean.jsonl", "note": "a final line without newline is torn even if it parses"},
+  "nul_padded_tail.jsonl":                {"status": "repaired", "last_seq": 10, "truncated_bytes": 64, "valid_len_is_size_of": "clean.jsonl"},
+  "torn_then_nul.jsonl":                  {"status": "repaired", "last_seq": 10, "truncated_bytes": 52, "valid_len_is_size_of": "clean.jsonl"},
+  "only_torn_first_line.jsonl":           {"status": "repaired", "last_seq": 0,  "truncated_bytes": 15, "valid_len": 0},
+  "midfile_corruption.jsonl":             {"status": "corrupt",  "error": "mid_file_invalid_line"},
+  "seq_gap.jsonl":                        {"status": "corrupt",  "error": "seq_gap"},
+  "seq_regression.jsonl":                 {"status": "corrupt",  "error": "seq_regression"}
+}

@@ -1,0 +1,11 @@
+{"v":1,"run_id":"run_001","attempt":1,"seq":1,"ts":"2026-12-18T10:00:00Z","type":"run.started","payload":{"spec_fingerprint":"sha256:91263dd175bd66fd3cb0a53c6211fc65fd9c881b632daa6ee062d52c3a01db16","resumed_from_step":null}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":2,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":20,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":3,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":30,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":4,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":40,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":5,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":50,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":6,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":60,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":7,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":70,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":8,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":80,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":9,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":90,"train_loss":4.0,"lr":0.0003}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":10,"ts":"2026-12-18T10:00:00Z","type":"run.completed","payload":{"step":100,"exit_code":0,"final_checkpoint":null}}
+{"v":1,"run_id":"run_001","attempt":1,"seq":11,"ts":"2026-12-18T10:00:00Z","type":"training.metrics","payload":{"step":110,"train_loss":1.0,"lr":0.1}}

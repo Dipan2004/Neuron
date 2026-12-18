@@ -1,0 +1,35 @@
+{
+  "name": "pause_when_paused_is_noop",
+  "description": "idempotent pause",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "PAUSED",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "pause"
+        }
+      ],
+      "expect": {
+        "state": "PAUSED",
+        "effects": [],
+        "acks": [
+          {
+            "id": 1,
+            "result": "noop",
+            "state_after": "PAUSED",
+            "reason": "already_paused"
+          }
+        ]
+      }
+    }
+  ]
+}

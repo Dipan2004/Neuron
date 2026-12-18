@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "type": "adamw",
+  "groups": [
+    {
+      "params": [
+        "blocks.0.attn.proj.weight",
+        "blocks.0.attn.qkv.weight",
+        "blocks.0.ln1.weight",
+        "blocks.0.ln2.weight",
+        "blocks.0.mlp.fc.weight",
+        "blocks.0.mlp.proj.weight",
+        "blocks.1.attn.proj.weight",
+        "blocks.1.attn.qkv.weight",
+        "blocks.1.ln1.weight",
+        "blocks.1.ln2.weight",
+        "blocks.1.mlp.fc.weight",
+        "blocks.1.mlp.proj.weight",
+        "ln_f.weight",
+        "pos_emb.weight",
+        "tok_emb.weight"
+      ],
+      "hyper": {
+        "lr": 0.0003,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "eps": 1e-08,
+        "weight_decay": 0.1
+      }
+    }
+  ],
+  "param_steps": {
+    "blocks.0.attn.proj.weight": 100,
+    "blocks.0.attn.qkv.weight": 100,
+    "blocks.0.ln1.weight": 100,
+    "blocks.0.ln2.weight": 100,
+    "blocks.0.mlp.fc.weight": 100,
+    "blocks.0.mlp.proj.weight": 100,
+    "blocks.1.attn.proj.weight": 100,
+    "blocks.1.attn.qkv.weight": 100,
+    "blocks.1.ln1.weight": 100,
+    "blocks.1.ln2.weight": 100,
+    "blocks.1.mlp.fc.weight": 100,
+    "blocks.1.mlp.proj.weight": 100,
+    "ln_f.weight": 100,
+    "pos_emb.weight": 100,
+    "tok_emb.weight": 100
+  },
+  "slots": [
+    "exp_avg",
+    "exp_avg_sq"
+  ]
+}

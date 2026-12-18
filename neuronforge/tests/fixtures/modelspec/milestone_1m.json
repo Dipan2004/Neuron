@@ -1,0 +1,915 @@
+{
+  "schema_version": 1,
+  "kind": "decoder_lm",
+  "compiler": {
+    "name": "neuronforge-fixture",
+    "version": "0.0.0"
+  },
+  "config": {
+    "vocab_size": 2048,
+    "hidden_size": 144,
+    "num_layers": 3,
+    "num_heads": 4,
+    "sequence_length": 256,
+    "ffn_multiplier": 4,
+    "activation": "gelu",
+    "norm": {
+      "type": "rmsnorm",
+      "eps": 1e-05,
+      "elementwise_affine": true,
+      "bias": false
+    },
+    "positional_encoding": "learned",
+    "attention_impl": "sdpa",
+    "bias": {
+      "attention": false,
+      "mlp": false,
+      "lm_head": false
+    },
+    "dropout": {
+      "embedding": 0.0,
+      "attention": 0.0,
+      "residual": 0.0
+    },
+    "tie_word_embeddings": true,
+    "seed": 1337
+  },
+  "dims": {
+    "vocab": 2048,
+    "d_model": 144,
+    "n_layers": 3,
+    "n_heads": 4,
+    "head_dim": 36,
+    "d_ff": 576,
+    "seq_len": 256
+  },
+  "init": {
+    "policy": "neuron_gpt_v1",
+    "seed": 1337
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "tok_emb",
+        "kind": "module",
+        "type": "embedding",
+        "in": [
+          [
+            "B",
+            "T"
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "pos_emb",
+        "kind": "module",
+        "type": "embedding",
+        "in": [
+          [
+            "T"
+          ]
+        ],
+        "out": [
+          [
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "embed_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.0.ln1",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.0.attn",
+        "kind": "module",
+        "type": "causal_self_attention",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.0.attn_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.0.ln2",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.0.mlp",
+        "kind": "module",
+        "type": "mlp_gelu",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.0.mlp_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.1.ln1",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.1.attn",
+        "kind": "module",
+        "type": "causal_self_attention",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.1.attn_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.1.ln2",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.1.mlp",
+        "kind": "module",
+        "type": "mlp_gelu",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.1.mlp_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.2.ln1",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.2.attn",
+        "kind": "module",
+        "type": "causal_self_attention",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.2.attn_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.2.ln2",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.2.mlp",
+        "kind": "module",
+        "type": "mlp_gelu",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "blocks.2.mlp_add",
+        "kind": "op",
+        "type": "add",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ],
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "ln_f",
+        "kind": "module",
+        "type": "rmsnorm",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ]
+      },
+      {
+        "id": "lm_head",
+        "kind": "module",
+        "type": "linear",
+        "in": [
+          [
+            "B",
+            "T",
+            144
+          ]
+        ],
+        "out": [
+          [
+            "B",
+            "T",
+            2048
+          ]
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "tok_emb",
+        "embed_add"
+      ],
+      [
+        "pos_emb",
+        "embed_add"
+      ],
+      [
+        "embed_add",
+        "blocks.0.ln1"
+      ],
+      [
+        "blocks.0.ln1",
+        "blocks.0.attn"
+      ],
+      [
+        "blocks.0.attn",
+        "blocks.0.attn_add"
+      ],
+      [
+        "embed_add",
+        "blocks.0.attn_add"
+      ],
+      [
+        "blocks.0.attn_add",
+        "blocks.0.ln2"
+      ],
+      [
+        "blocks.0.ln2",
+        "blocks.0.mlp"
+      ],
+      [
+        "blocks.0.mlp",
+        "blocks.0.mlp_add"
+      ],
+      [
+        "blocks.0.attn_add",
+        "blocks.0.mlp_add"
+      ],
+      [
+        "blocks.0.mlp_add",
+        "blocks.1.ln1"
+      ],
+      [
+        "blocks.1.ln1",
+        "blocks.1.attn"
+      ],
+      [
+        "blocks.1.attn",
+        "blocks.1.attn_add"
+      ],
+      [
+        "blocks.0.mlp_add",
+        "blocks.1.attn_add"
+      ],
+      [
+        "blocks.1.attn_add",
+        "blocks.1.ln2"
+      ],
+      [
+        "blocks.1.ln2",
+        "blocks.1.mlp"
+      ],
+      [
+        "blocks.1.mlp",
+        "blocks.1.mlp_add"
+      ],
+      [
+        "blocks.1.attn_add",
+        "blocks.1.mlp_add"
+      ],
+      [
+        "blocks.1.mlp_add",
+        "blocks.2.ln1"
+      ],
+      [
+        "blocks.2.ln1",
+        "blocks.2.attn"
+      ],
+      [
+        "blocks.2.attn",
+        "blocks.2.attn_add"
+      ],
+      [
+        "blocks.1.mlp_add",
+        "blocks.2.attn_add"
+      ],
+      [
+        "blocks.2.attn_add",
+        "blocks.2.ln2"
+      ],
+      [
+        "blocks.2.ln2",
+        "blocks.2.mlp"
+      ],
+      [
+        "blocks.2.mlp",
+        "blocks.2.mlp_add"
+      ],
+      [
+        "blocks.2.attn_add",
+        "blocks.2.mlp_add"
+      ],
+      [
+        "blocks.2.mlp_add",
+        "ln_f"
+      ],
+      [
+        "ln_f",
+        "lm_head"
+      ]
+    ]
+  },
+  "params": [
+    {
+      "name": "tok_emb.weight",
+      "shape": [
+        2048,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "embedding",
+      "trainable": true,
+      "aliases": [
+        "lm_head.weight"
+      ],
+      "init_role": "embedding"
+    },
+    {
+      "name": "pos_emb.weight",
+      "shape": [
+        256,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "embedding",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "embedding"
+    },
+    {
+      "name": "blocks.0.ln1.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    },
+    {
+      "name": "blocks.0.attn.qkv.weight",
+      "shape": [
+        432,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "attention",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear"
+    },
+    {
+      "name": "blocks.0.attn.proj.weight",
+      "shape": [
+        144,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "attention",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear_residual_out"
+    },
+    {
+      "name": "blocks.0.ln2.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    },
+    {
+      "name": "blocks.0.mlp.fc.weight",
+      "shape": [
+        576,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "mlp",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear"
+    },
+    {
+      "name": "blocks.0.mlp.proj.weight",
+      "shape": [
+        144,
+        576
+      ],
+      "dtype": "fp32",
+      "group": "mlp",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear_residual_out"
+    },
+    {
+      "name": "blocks.1.ln1.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    },
+    {
+      "name": "blocks.1.attn.qkv.weight",
+      "shape": [
+        432,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "attention",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear"
+    },
+    {
+      "name": "blocks.1.attn.proj.weight",
+      "shape": [
+        144,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "attention",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear_residual_out"
+    },
+    {
+      "name": "blocks.1.ln2.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    },
+    {
+      "name": "blocks.1.mlp.fc.weight",
+      "shape": [
+        576,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "mlp",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear"
+    },
+    {
+      "name": "blocks.1.mlp.proj.weight",
+      "shape": [
+        144,
+        576
+      ],
+      "dtype": "fp32",
+      "group": "mlp",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear_residual_out"
+    },
+    {
+      "name": "blocks.2.ln1.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    },
+    {
+      "name": "blocks.2.attn.qkv.weight",
+      "shape": [
+        432,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "attention",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear"
+    },
+    {
+      "name": "blocks.2.attn.proj.weight",
+      "shape": [
+        144,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "attention",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear_residual_out"
+    },
+    {
+      "name": "blocks.2.ln2.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    },
+    {
+      "name": "blocks.2.mlp.fc.weight",
+      "shape": [
+        576,
+        144
+      ],
+      "dtype": "fp32",
+      "group": "mlp",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear"
+    },
+    {
+      "name": "blocks.2.mlp.proj.weight",
+      "shape": [
+        144,
+        576
+      ],
+      "dtype": "fp32",
+      "group": "mlp",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "linear_residual_out"
+    },
+    {
+      "name": "ln_f.weight",
+      "shape": [
+        144
+      ],
+      "dtype": "fp32",
+      "group": "norm",
+      "trainable": true,
+      "aliases": [],
+      "init_role": "norm_weight"
+    }
+  ],
+  "buffers": [],
+  "state_dict_keys": [
+    "blocks.0.attn.proj.weight",
+    "blocks.0.attn.qkv.weight",
+    "blocks.0.ln1.weight",
+    "blocks.0.ln2.weight",
+    "blocks.0.mlp.fc.weight",
+    "blocks.0.mlp.proj.weight",
+    "blocks.1.attn.proj.weight",
+    "blocks.1.attn.qkv.weight",
+    "blocks.1.ln1.weight",
+    "blocks.1.ln2.weight",
+    "blocks.1.mlp.fc.weight",
+    "blocks.1.mlp.proj.weight",
+    "blocks.2.attn.proj.weight",
+    "blocks.2.attn.qkv.weight",
+    "blocks.2.ln1.weight",
+    "blocks.2.ln2.weight",
+    "blocks.2.mlp.fc.weight",
+    "blocks.2.mlp.proj.weight",
+    "lm_head.weight",
+    "ln_f.weight",
+    "pos_emb.weight",
+    "tok_emb.weight"
+  ],
+  "estimates": {
+    "param_count": 1079280,
+    "weights_bytes_fp32": 4317120,
+    "adamw_state_bytes_fp32": 8634240
+  },
+  "fingerprint": "sha256:4284a4c09d13094a861c18fc9aae38b25956100bcc2ff8fbdd57a2eef97279ae"
+}

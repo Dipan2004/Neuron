@@ -1,0 +1,59 @@
+{
+  "name": "stop_dominates_batch",
+  "description": "stop supersedes pause and checkpoint_now regardless of order",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "pause"
+        },
+        {
+          "id": 2,
+          "command": "stop"
+        },
+        {
+          "id": 3,
+          "command": "checkpoint_now"
+        }
+      ],
+      "expect": {
+        "state": "STOPPING",
+        "effects": [
+          {
+            "effect": "stop",
+            "checkpoint": true
+          }
+        ],
+        "acks": [
+          {
+            "id": 1,
+            "result": "superseded",
+            "state_after": "RUNNING",
+            "superseded_by": 2
+          },
+          {
+            "id": 2,
+            "result": "applied",
+            "state_after": "STOPPING"
+          },
+          {
+            "id": 3,
+            "result": "superseded",
+            "state_after": "STOPPING",
+            "superseded_by": 2
+          }
+        ]
+      }
+    }
+  ]
+}

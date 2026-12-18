@@ -1,0 +1,37 @@
+{
+  "name": "duplicate_known_from_earlier_attempt",
+  "description": "seen-set rebuilt from control.ack events after resume",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 2,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [
+      1
+    ],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "pause",
+          "attempt": 2
+        }
+      ],
+      "expect": {
+        "state": "RUNNING",
+        "effects": [],
+        "acks": [
+          {
+            "id": 1,
+            "result": "duplicate",
+            "state_after": "RUNNING"
+          }
+        ]
+      }
+    }
+  ]
+}

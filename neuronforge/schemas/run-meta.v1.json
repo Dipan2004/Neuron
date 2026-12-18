@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:run-meta:1",
+  "title": "Run metadata v1",
+  "description": "metadata.json. Written once at run creation and never modified. Live state is NOT here: it is derived from events.jsonl and heartbeat.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_format",
+    "run_id",
+    "name",
+    "created_at",
+    "created_by",
+    "spec_fingerprint",
+    "train_config_fingerprint",
+    "dataset_fingerprint",
+    "trust"
+  ],
+  "properties": {
+    "run_format": {
+      "const": 1
+    },
+    "run_id": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "created_at": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+    },
+    "created_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "spec_fingerprint": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+    },
+    "train_config_fingerprint": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+    },
+    "dataset_fingerprint": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+    },
+    "trust": {
+      "enum": [
+        "local",
+        "imported"
+      ]
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "checkpoint_step"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "checkpoint_step": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "maxItems": 32
+    }
+  }
+}

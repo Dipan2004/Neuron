@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "run_id": "run_001",
+  "attempt": 1,
+  "step": 100,
+  "epoch": 0,
+  "tokens_seen": 25600,
+  "created_at": "2026-12-18T10:00:00Z",
+  "spec_fingerprint": "sha256:91263dd175bd66fd3cb0a53c6211fc65fd9c881b632daa6ee062d52c3a01db16",
+  "train_config_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "dataset_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1",
+    "platform": "linux",
+    "machine": "x86_64",
+    "device": "cpu",
+    "dtype": "fp32",
+    "num_threads": 1,
+    "deterministic": true
+  },
+  "files": {
+    "model.safetensors": {
+      "sha256": "e6bbc811ed245fa2ebdd9a82f7dc80511e329e1d23a6d126190a57aa719e07d2",
+      "size": 32288
+    },
+    "optimizer.safetensors": {
+      "sha256": "4dcfe49ee62f73f900c2e550e8d91aaf9130c04a136c5d3d9325213e845faa73",
+      "size": 64856
+    },
+    "optimizer.json": {
+      "sha256": "2a4abaf541ea6a70302c1acbe1fa0abc7e1f8ed80c2c9d2547655096895a55c5",
+      "size": 1289
+    },
+    "scheduler.json": {
+      "sha256": "4913bfe26e530da9bf90dcd6e607f1643dae83ebb161a68afb0ec8326e20cbbf",
+      "size": 91
+    },
+    "scaler.json": {
+      "sha256": "93764d6f9dd8b5d331eede0b38d3b1570cfbd82015d99f3e9e2b89569fadedd2",
+      "size": 76
+    },
+    "rng.json": {
+      "sha256": "9f8cf30e1d4bff446db6e1d2712a71bdf64a898072f72240b9c0dfe105f338e1",
+      "size": 11419
+    },
+    "dataloader.json": {
+      "sha256": "357e4e2c40c89e602d24c485f27e27a68ead58cb84fc5363392da8467312adaf",
+      "size": 85
+    },
+    "spec.json": {
+      "sha256": "e71f780be2fe6754fefff99c41192564957c6effb228f4a3f4379a2ea5019c0b",
+      "size": 11787
+    },
+    "train_config.json": {
+      "sha256": "013b060e0bb5ab0c45838cc150494d5aac059010fd2254d396708723938c2357",
+      "size": 24
+    }
+  }
+}

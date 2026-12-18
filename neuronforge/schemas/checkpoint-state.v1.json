@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:checkpoint-state:1",
+  "title": "Checkpoint state documents v1",
+  "description": "One $def per JSON state file in a checkpoint. Validate each file against its own $def.",
+  "$defs": {
+    "optimizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "groups",
+        "param_steps",
+        "slots"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "enum": [
+            "adamw",
+            "sgd"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "params",
+              "hyper"
+            ],
+            "properties": {
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "hyper": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "boolean",
+                    "null",
+                    "string"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "param_steps": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Per-parameter step, by canonical name."
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "exp_avg",
+              "exp_avg_sq",
+              "momentum_buffer"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "optimizer.safetensors holds exactly '<param name>/<slot>' for each entry."
+        }
+      }
+    },
+    "scheduler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "type",
+        "config",
+        "last_step"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "enum": [
+            "constant",
+            "linear_warmup_cosine"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "boolean",
+              "null",
+              "string"
+            ]
+          }
+        },
+        "last_step": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "scaler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "enabled",
+        "scale",
+        "growth_tracker"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "scale": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "growth_tracker": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "rng": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "python",
+        "numpy",
+        "torch_cpu",
+        "torch_cuda"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "python": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "state",
+            "gauss_next"
+          ],
+          "properties": {
+            "version": {
+              "const": 3
+            },
+            "state": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 625,
+              "maxItems": 625
+            },
+            "gauss_next": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "numpy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bit_generator",
+            "state",
+            "inc",
+            "has_uint32",
+            "uinteger"
+          ],
+          "properties": {
+            "bit_generator": {
+              "const": "PCG64"
+            },
+            "state": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/big_uint"
+            },
+            "inc": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/big_uint"
+            },
+            "has_uint32": {
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "uinteger": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "torch_cpu": {
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "torch_cuda": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
+        }
+      }
+    },
+    "dataloader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "epoch",
+        "cursor",
+        "seed",
+        "sequence_length"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

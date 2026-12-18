@@ -1,0 +1,45 @@
+{
+  "name": "stopping_rejects_others_and_stop_is_noop",
+  "description": "no state change while STOPPING",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "STOPPING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "pause"
+        },
+        {
+          "id": 2,
+          "command": "stop"
+        }
+      ],
+      "expect": {
+        "state": "STOPPING",
+        "effects": [],
+        "acks": [
+          {
+            "id": 1,
+            "result": "rejected",
+            "state_after": "STOPPING",
+            "reason": "stopping"
+          },
+          {
+            "id": 2,
+            "result": "noop",
+            "state_after": "STOPPING",
+            "reason": "already_stopping"
+          }
+        ]
+      }
+    }
+  ]
+}

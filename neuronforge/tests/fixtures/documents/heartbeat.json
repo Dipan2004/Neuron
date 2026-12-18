@@ -1,0 +1,62 @@
+{
+  "valid": {
+    "running": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "hostname": "lab",
+      "pid": 4242,
+      "process_start_time": 1797588000.25,
+      "ts": "2026-12-18T10:00:00Z",
+      "last_seq": 10,
+      "step": 100,
+      "last_step_ts": "2026-12-18T10:00:00Z",
+      "state": "RUNNING",
+      "detach": "detached"
+    },
+    "no_step_yet": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "hostname": "lab",
+      "pid": 4242,
+      "process_start_time": 1797588000.25,
+      "ts": "2026-12-18T10:00:00Z",
+      "last_seq": 10,
+      "step": 100,
+      "last_step_ts": null,
+      "state": "STARTING",
+      "detach": "detached"
+    }
+  },
+  "invalid": {
+    "worker_cannot_claim_crashed": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "hostname": "lab",
+      "pid": 4242,
+      "process_start_time": 1797588000.25,
+      "ts": "2026-12-18T10:00:00Z",
+      "last_seq": 10,
+      "step": 100,
+      "last_step_ts": "2026-12-18T10:00:00Z",
+      "state": "CRASHED",
+      "detach": "detached"
+    },
+    "pid_zero": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "hostname": "lab",
+      "pid": 0,
+      "process_start_time": 1797588000.25,
+      "ts": "2026-12-18T10:00:00Z",
+      "last_seq": 10,
+      "step": 100,
+      "last_step_ts": "2026-12-18T10:00:00Z",
+      "state": "RUNNING",
+      "detach": "detached"
+    }
+  }
+}

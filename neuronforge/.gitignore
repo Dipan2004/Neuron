@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+dist/
+tests/probes/eventlog-rs/target/
+tests/probes/eventlog-rs/Cargo.lock

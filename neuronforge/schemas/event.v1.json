@@ -1,0 +1,1082 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:event:1",
+  "title": "Event envelope v1 (one line of events.jsonl)",
+  "description": "Writer conformance schema. Readers MUST ignore unknown event types and unknown payload members for forward compatibility. seq is assigned only by the event writer.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/run_started"
+    },
+    {
+      "$ref": "#/$defs/run_paused"
+    },
+    {
+      "$ref": "#/$defs/run_resumed"
+    },
+    {
+      "$ref": "#/$defs/run_stopping"
+    },
+    {
+      "$ref": "#/$defs/run_stopped"
+    },
+    {
+      "$ref": "#/$defs/run_completed"
+    },
+    {
+      "$ref": "#/$defs/run_failed"
+    },
+    {
+      "$ref": "#/$defs/training_metrics"
+    },
+    {
+      "$ref": "#/$defs/training_stats"
+    },
+    {
+      "$ref": "#/$defs/checkpoint_saved"
+    },
+    {
+      "$ref": "#/$defs/control_ack"
+    },
+    {
+      "$ref": "#/$defs/telemetry_dropped"
+    },
+    {
+      "$ref": "#/$defs/resume_env_mismatch"
+    },
+    {
+      "$ref": "#/$defs/compute_metrics"
+    },
+    {
+      "$ref": "#/$defs/control_completed"
+    }
+  ],
+  "$defs": {
+    "run_started": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.started"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spec_fingerprint",
+            "resumed_from_step"
+          ],
+          "properties": {
+            "spec_fingerprint": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+            },
+            "resumed_from_step": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "worker_pid": {
+              "type": "integer"
+            },
+            "device": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "run_paused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.paused"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "cmd_id"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "cmd_id": {
+              "anyOf": [
+                {
+                  "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "run_resumed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.resumed"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "cmd_id"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "cmd_id": {
+              "anyOf": [
+                {
+                  "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "run_stopping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.stopping"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "cmd_id"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "cmd_id": {
+              "anyOf": [
+                {
+                  "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "run_stopped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.stopped"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "exit_code",
+            "cmd_id"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "exit_code": {
+              "const": 0
+            },
+            "final_checkpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cmd_id": {
+              "anyOf": [
+                {
+                  "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "run_completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.completed"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "exit_code"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "exit_code": {
+              "const": 0
+            },
+            "final_checkpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "run_failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "run.failed"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "exit_code",
+            "error_code",
+            "message",
+            "cmd_id"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "exit_code": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "error_code": {
+              "type": "string",
+              "pattern": "^E_[A-Z0-9_]+$"
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "traceback": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "cmd_id": {
+              "anyOf": [
+                {
+                  "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set only when the failure came from carrying out this command (for example its checkpoint could not be written). null for every other failure, including one that merely happens while a command is open."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "training_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "training.metrics"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "train_loss",
+            "lr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "train_loss": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "val_loss": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lr": {
+              "type": "number",
+              "minimum": 0
+            },
+            "grad_norm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tokens_per_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tokens_seen": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "nonfinite": {
+              "type": "boolean",
+              "description": "true when a value was NaN/Inf and encoded as null"
+            }
+          }
+        }
+      }
+    },
+    "training_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "training.stats"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "step",
+            "layers"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "param_norm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "grad_norm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "param_absmax": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "grad_absmax": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "checkpoint_saved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "checkpoint.saved"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "step",
+            "path",
+            "manifest_sha256"
+          ],
+          "properties": {
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "path": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/relpath"
+            },
+            "manifest_sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "reason": {
+              "enum": [
+                "interval",
+                "time",
+                "command",
+                "stop",
+                "final"
+              ]
+            },
+            "reconciled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "control_ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "control.ack"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cmd_id",
+            "ctl_seq",
+            "command",
+            "result",
+            "state_before",
+            "state_after",
+            "step"
+          ],
+          "properties": {
+            "cmd_id": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$|^invalid:[A-Za-z0-9._-]{1,100}$"
+            },
+            "ctl_seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "command": {
+              "enum": [
+                "pause",
+                "resume",
+                "stop",
+                "checkpoint_now",
+                "unknown"
+              ]
+            },
+            "result": {
+              "enum": [
+                "applied",
+                "noop",
+                "rejected",
+                "superseded",
+                "stale",
+                "expired",
+                "duplicate",
+                "invalid"
+              ]
+            },
+            "state_before": {
+              "enum": [
+                "STARTING",
+                "RUNNING",
+                "PAUSED",
+                "STOPPING",
+                "STOPPED",
+                "COMPLETED",
+                "FAILED"
+              ]
+            },
+            "state_after": {
+              "enum": [
+                "STARTING",
+                "RUNNING",
+                "PAUSED",
+                "STOPPING",
+                "STOPPED",
+                "COMPLETED",
+                "FAILED"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "superseded_by": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            }
+          }
+        }
+      }
+    },
+    "telemetry_dropped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "telemetry.dropped"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "count",
+            "first_step",
+            "last_step",
+            "stream"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "first_step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "last_step": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+            },
+            "stream": {
+              "enum": [
+                "metrics",
+                "stats",
+                "compute"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "resume_env_mismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "resume.env_mismatch"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "fields"
+          ],
+          "properties": {
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "saved",
+                  "current"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "saved": {},
+                  "current": {}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "compute_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "compute.metrics"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "cpu_percent",
+            "rss_bytes"
+          ],
+          "properties": {
+            "cpu_percent": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rss_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ram_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "gpu_util_percent": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "gpu_mem_bytes": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "control_completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "run_id",
+        "attempt",
+        "seq",
+        "ts",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "seq": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/seq"
+        },
+        "ts": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "type": {
+          "const": "control.completed"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cmd_id",
+            "outcome"
+          ],
+          "properties": {
+            "cmd_id": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+            },
+            "outcome": {
+              "enum": [
+                "done",
+                "failed",
+                "abandoned"
+              ],
+              "description": "abandoned: the effect was not confirmed, because the worker died or the run failed for an unrelated reason. The command is never re-run."
+            },
+            "reconciled": {
+              "type": "boolean",
+              "description": "true when written by the next attempt during recovery."
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    }
+  }
+}

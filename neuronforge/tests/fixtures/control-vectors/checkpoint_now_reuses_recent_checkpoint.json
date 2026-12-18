@@ -1,0 +1,38 @@
+{
+  "name": "checkpoint_now_reuses_recent_checkpoint",
+  "description": "amendment D: do not force a new checkpoint",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 120,
+    "latest_checkpoint_step": 100,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "checkpoint_now",
+          "args": {
+            "max_age_steps": 50
+          }
+        }
+      ],
+      "expect": {
+        "state": "RUNNING",
+        "effects": [],
+        "acks": [
+          {
+            "id": 1,
+            "result": "noop",
+            "state_after": "RUNNING",
+            "reason": "reuse_existing"
+          }
+        ]
+      }
+    }
+  ]
+}

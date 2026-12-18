@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:checkpoint-manifest:1",
+  "title": "Checkpoint manifest v1",
+  "description": "manifest.json, written last. A checkpoint directory without a valid manifest does not exist. Hashes give integrity, not authenticity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "run_id",
+    "attempt",
+    "step",
+    "epoch",
+    "tokens_seen",
+    "created_at",
+    "spec_fingerprint",
+    "train_config_fingerprint",
+    "dataset_fingerprint",
+    "environment",
+    "files"
+  ],
+  "properties": {
+    "format_version": {
+      "const": 1
+    },
+    "run_id": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+    },
+    "attempt": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+    },
+    "step": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/step"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_seen": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "created_at": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+    },
+    "spec_fingerprint": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+    },
+    "train_config_fingerprint": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+    },
+    "dataset_fingerprint": {
+      "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python",
+        "torch",
+        "platform",
+        "machine",
+        "device",
+        "dtype",
+        "num_threads",
+        "deterministic"
+      ],
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "torch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "platform": {
+          "type": "string"
+        },
+        "machine": {
+          "type": "string"
+        },
+        "device": {
+          "type": "string"
+        },
+        "dtype": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/dtype"
+        },
+        "num_threads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deterministic": {
+          "type": "boolean"
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model.safetensors",
+        "optimizer.safetensors",
+        "optimizer.json",
+        "scheduler.json",
+        "scaler.json",
+        "rng.json",
+        "dataloader.json",
+        "spec.json",
+        "train_config.json"
+      ],
+      "properties": {
+        "model.safetensors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "optimizer.safetensors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "optimizer.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "scheduler.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "scaler.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "rng.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "dataloader.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "spec.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "train_config.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

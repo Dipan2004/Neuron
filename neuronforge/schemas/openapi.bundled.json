@@ -1,0 +1,2779 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NEURON Studio API",
+    "version": "1.0.0-draft",
+    "description": "Draft contract for M5. This source file refers to schemas/*.v1.json by URN. Code generators use openapi.bundled.json, which is self-contained. The server binds to 127.0.0.1 only. Every request needs the per-session secret (bearer token or cookie), and the server rejects any Origin or Host other than its own.\n"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:7331/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "sessionToken": []
+    },
+    {
+      "sessionCookie": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Server is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs": {
+      "get": {
+        "operationId": "listRuns",
+        "responses": {
+          "200": {
+            "description": "Runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RunSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RunId"
+        }
+      ],
+      "get": {
+        "operationId": "getRun",
+        "responses": {
+          "200": {
+            "description": "Run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/commands": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RunId"
+        }
+      ],
+      "post": {
+        "operationId": "postCommand",
+        "description": "Publishes a control file. 202 means published, not applied. Watch for the control.ack event with this cmd_id.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "cmd_id"
+                  ],
+                  "properties": {
+                    "cmd_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/metrics": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RunId"
+        }
+      ],
+      "get": {
+        "operationId": "getMetrics",
+        "description": "Min/max bucketed above max_points, so spikes survive downsampling.",
+        "parameters": [
+          {
+            "name": "max_points",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 10000,
+              "default": 2000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricSeries"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/checkpoints": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RunId"
+        }
+      ],
+      "get": {
+        "operationId": "listCheckpoints",
+        "responses": {
+          "200": {
+            "description": "Manifests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CheckpointManifest"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/inspections": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RunId"
+        }
+      ],
+      "post": {
+        "operationId": "postInspection",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/compile": {
+      "post": {
+        "operationId": "compileConfig",
+        "description": "Forwards to the compile helper and returns its ModelSpec bytes unmodified.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ModelSpec",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Modelspec"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/events": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RunId"
+        }
+      ],
+      "get": {
+        "operationId": "streamEvents",
+        "description": "WebSocket upgrade. Each text frame is a WsFrame: an event, or a resync notice when the cursor is invalid or the client is too slow.\n",
+        "parameters": [
+          {
+            "name": "from_seq",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching protocols. The schema describes each frame.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WsFrame"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionToken": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "neuronforge_session"
+      }
+    },
+    "parameters": {
+      "RunId": {
+        "name": "run_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^run_[0-9a-z]{3,32}$"
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "api_version"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "api_version": {
+            "const": 1
+          }
+        }
+      },
+      "RunSummary": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "name",
+          "state",
+          "attempt",
+          "last_seq",
+          "trust"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "CREATED",
+              "STARTING",
+              "RUNNING",
+              "PAUSED",
+              "STOPPING",
+              "STOPPED",
+              "COMPLETED",
+              "FAILED",
+              "CRASHED",
+              "LOST"
+            ]
+          },
+          "attempt": {
+            "type": "integer"
+          },
+          "last_seq": {
+            "type": "integer"
+          },
+          "trust": {
+            "enum": [
+              "local",
+              "imported"
+            ]
+          }
+        }
+      },
+      "MetricSeries": {
+        "type": "object",
+        "required": [
+          "points",
+          "downsampled"
+        ],
+        "properties": {
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventTrainingMetrics/properties/payload"
+            }
+          },
+          "downsampled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CheckpointManifest": {
+        "title": "Checkpoint manifest v1",
+        "description": "manifest.json, written last. A checkpoint directory without a valid manifest does not exist. Hashes give integrity, not authenticity.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format_version",
+          "run_id",
+          "attempt",
+          "step",
+          "epoch",
+          "tokens_seen",
+          "created_at",
+          "spec_fingerprint",
+          "train_config_fingerprint",
+          "dataset_fingerprint",
+          "environment",
+          "files"
+        ],
+        "properties": {
+          "format_version": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "step": {
+            "$ref": "#/components/schemas/CommonStep"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tokens_seen": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "spec_fingerprint": {
+            "$ref": "#/components/schemas/CommonFingerprint"
+          },
+          "train_config_fingerprint": {
+            "$ref": "#/components/schemas/CommonFingerprint"
+          },
+          "dataset_fingerprint": {
+            "$ref": "#/components/schemas/CommonFingerprint"
+          },
+          "environment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "python",
+              "torch",
+              "platform",
+              "machine",
+              "device",
+              "dtype",
+              "num_threads",
+              "deterministic"
+            ],
+            "properties": {
+              "python": {
+                "type": "string"
+              },
+              "torch": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "platform": {
+                "type": "string"
+              },
+              "machine": {
+                "type": "string"
+              },
+              "device": {
+                "type": "string"
+              },
+              "dtype": {
+                "$ref": "#/components/schemas/CommonDtype"
+              },
+              "num_threads": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "deterministic": {
+                "type": "boolean"
+              }
+            }
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model.safetensors",
+              "optimizer.safetensors",
+              "optimizer.json",
+              "scheduler.json",
+              "scaler.json",
+              "rng.json",
+              "dataloader.json",
+              "spec.json",
+              "train_config.json"
+            ],
+            "properties": {
+              "model.safetensors": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "optimizer.safetensors": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "optimizer.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "scheduler.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "scaler.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "rng.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "dataloader.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "spec.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "train_config.json": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sha256",
+                  "size"
+                ],
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/components/schemas/CommonSha256"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CommonAttempt": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "CommonBigUint": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,38})$"
+      },
+      "CommonConcreteShape": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxItems": 8
+      },
+      "CommonDim": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9_]*$"
+          }
+        ]
+      },
+      "CommonDtype": {
+        "enum": [
+          "fp32",
+          "fp16",
+          "bf16",
+          "int64",
+          "int32",
+          "uint8",
+          "bool"
+        ]
+      },
+      "CommonFingerprint": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "CommonRelpath": {
+        "type": "string",
+        "maxLength": 240,
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]*$",
+        "not": {
+          "anyOf": [
+            {
+              "pattern": "\\.\\."
+            },
+            {
+              "pattern": "//"
+            },
+            {
+              "pattern": "^/"
+            }
+          ]
+        }
+      },
+      "CommonRunId": {
+        "type": "string",
+        "pattern": "^run_[0-9a-z]{3,32}$"
+      },
+      "CommonSafeBasename": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,98}$",
+        "not": {
+          "pattern": "\\.\\."
+        }
+      },
+      "CommonSeq": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "CommonSha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "CommonShape": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CommonDim"
+        },
+        "maxItems": 8
+      },
+      "CommonStep": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "CommonTimestamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+      },
+      "CommonUlid": {
+        "type": "string",
+        "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "ControlCommand": {
+        "title": "Control command v1",
+        "description": "One file: control/commands/<cmd_id>.json. Published by writing control/tmp/<cmd_id>.json, then renaming. The file stem MUST equal cmd_id. args default to {}.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ControlCommandPause"
+          },
+          {
+            "$ref": "#/components/schemas/ControlCommandResume"
+          },
+          {
+            "$ref": "#/components/schemas/ControlCommandStop"
+          },
+          {
+            "$ref": "#/components/schemas/ControlCommandCheckpointNow"
+          }
+        ]
+      },
+      "ControlCommandCheckpointNow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "cmd_id",
+          "run_id",
+          "attempt",
+          "command",
+          "issued_at"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "cmd_id": {
+            "$ref": "#/components/schemas/CommonUlid"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "command": {
+            "const": "checkpoint_now"
+          },
+          "args": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "max_age_steps": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0
+              }
+            }
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "ControlCommandPause": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "cmd_id",
+          "run_id",
+          "attempt",
+          "command",
+          "issued_at"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "cmd_id": {
+            "$ref": "#/components/schemas/CommonUlid"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "command": {
+            "const": "pause"
+          },
+          "args": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "ControlCommandResume": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "cmd_id",
+          "run_id",
+          "attempt",
+          "command",
+          "issued_at"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "cmd_id": {
+            "$ref": "#/components/schemas/CommonUlid"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "command": {
+            "const": "resume"
+          },
+          "args": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "ControlCommandStop": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "cmd_id",
+          "run_id",
+          "attempt",
+          "command",
+          "issued_at"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "cmd_id": {
+            "$ref": "#/components/schemas/CommonUlid"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "command": {
+            "const": "stop"
+          },
+          "args": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "checkpoint": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "Event": {
+        "title": "Event envelope v1 (one line of events.jsonl)",
+        "description": "Writer conformance schema. Readers MUST ignore unknown event types and unknown payload members for forward compatibility. seq is assigned only by the event writer.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EventRunStarted"
+          },
+          {
+            "$ref": "#/components/schemas/EventRunPaused"
+          },
+          {
+            "$ref": "#/components/schemas/EventRunResumed"
+          },
+          {
+            "$ref": "#/components/schemas/EventRunStopping"
+          },
+          {
+            "$ref": "#/components/schemas/EventRunStopped"
+          },
+          {
+            "$ref": "#/components/schemas/EventRunCompleted"
+          },
+          {
+            "$ref": "#/components/schemas/EventRunFailed"
+          },
+          {
+            "$ref": "#/components/schemas/EventTrainingMetrics"
+          },
+          {
+            "$ref": "#/components/schemas/EventTrainingStats"
+          },
+          {
+            "$ref": "#/components/schemas/EventCheckpointSaved"
+          },
+          {
+            "$ref": "#/components/schemas/EventControlAck"
+          },
+          {
+            "$ref": "#/components/schemas/EventTelemetryDropped"
+          },
+          {
+            "$ref": "#/components/schemas/EventResumeEnvMismatch"
+          },
+          {
+            "$ref": "#/components/schemas/EventComputeMetrics"
+          },
+          {
+            "$ref": "#/components/schemas/EventControlCompleted"
+          }
+        ]
+      },
+      "EventCheckpointSaved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "checkpoint.saved"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "path",
+              "manifest_sha256"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "path": {
+                "$ref": "#/components/schemas/CommonRelpath"
+              },
+              "manifest_sha256": {
+                "$ref": "#/components/schemas/CommonSha256"
+              },
+              "reason": {
+                "enum": [
+                  "interval",
+                  "time",
+                  "command",
+                  "stop",
+                  "final"
+                ]
+              },
+              "reconciled": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "EventComputeMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "compute.metrics"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "cpu_percent",
+              "rss_bytes"
+            ],
+            "properties": {
+              "cpu_percent": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rss_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ram_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "gpu_util_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "gpu_mem_bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventControlAck": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "control.ack"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cmd_id",
+              "ctl_seq",
+              "command",
+              "result",
+              "state_before",
+              "state_after",
+              "step"
+            ],
+            "properties": {
+              "cmd_id": {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$|^invalid:[A-Za-z0-9._-]{1,100}$"
+              },
+              "ctl_seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "command": {
+                "enum": [
+                  "pause",
+                  "resume",
+                  "stop",
+                  "checkpoint_now",
+                  "unknown"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "applied",
+                  "noop",
+                  "rejected",
+                  "superseded",
+                  "stale",
+                  "expired",
+                  "duplicate",
+                  "invalid"
+                ]
+              },
+              "state_before": {
+                "enum": [
+                  "STARTING",
+                  "RUNNING",
+                  "PAUSED",
+                  "STOPPING",
+                  "STOPPED",
+                  "COMPLETED",
+                  "FAILED"
+                ]
+              },
+              "state_after": {
+                "enum": [
+                  "STARTING",
+                  "RUNNING",
+                  "PAUSED",
+                  "STOPPING",
+                  "STOPPED",
+                  "COMPLETED",
+                  "FAILED"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "superseded_by": {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              }
+            }
+          }
+        }
+      },
+      "EventControlCompleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "control.completed"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cmd_id",
+              "outcome"
+            ],
+            "properties": {
+              "cmd_id": {
+                "$ref": "#/components/schemas/CommonUlid"
+              },
+              "outcome": {
+                "enum": [
+                  "done",
+                  "failed",
+                  "abandoned"
+                ],
+                "description": "abandoned: the effect was not confirmed, because the worker died or the run failed for an unrelated reason. The command is never re-run."
+              },
+              "reconciled": {
+                "type": "boolean",
+                "description": "true when written by the next attempt during recovery."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      },
+      "EventResumeEnvMismatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "resume.env_mismatch"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "fields"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "saved",
+                    "current"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "saved": {},
+                    "current": {}
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventRunCompleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.completed"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "exit_code"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "exit_code": {
+                "const": 0
+              },
+              "final_checkpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventRunFailed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.failed"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "exit_code",
+              "error_code",
+              "message",
+              "cmd_id"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "exit_code": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "error_code": {
+                "type": "string",
+                "pattern": "^E_[A-Z0-9_]+$"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "traceback": {
+                "type": "string",
+                "maxLength": 65536
+              },
+              "cmd_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommonUlid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Set only when the failure came from carrying out this command (for example its checkpoint could not be written). null for every other failure, including one that merely happens while a command is open."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventRunPaused": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.paused"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "cmd_id"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "cmd_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommonUlid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventRunResumed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.resumed"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "cmd_id"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "cmd_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommonUlid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventRunStarted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.started"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "spec_fingerprint",
+              "resumed_from_step"
+            ],
+            "properties": {
+              "spec_fingerprint": {
+                "$ref": "#/components/schemas/CommonFingerprint"
+              },
+              "resumed_from_step": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "worker_pid": {
+                "type": "integer"
+              },
+              "device": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "EventRunStopped": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.stopped"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "exit_code",
+              "cmd_id"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "exit_code": {
+                "const": 0
+              },
+              "final_checkpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cmd_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommonUlid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventRunStopping": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "run.stopping"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "cmd_id"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "cmd_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommonUlid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The command that caused this. null when no command did (signal or notebook interrupt)."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventTelemetryDropped": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "telemetry.dropped"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "count",
+              "first_step",
+              "last_step",
+              "stream"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "first_step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "last_step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "stream": {
+                "enum": [
+                  "metrics",
+                  "stats",
+                  "compute"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "EventTrainingMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "training.metrics"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "train_loss",
+              "lr"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "epoch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "train_loss": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "val_loss": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "grad_norm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tokens_per_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "tokens_seen": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "nonfinite": {
+                "type": "boolean",
+                "description": "true when a value was NaN/Inf and encoded as null"
+              }
+            }
+          }
+        }
+      },
+      "EventTrainingStats": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "run_id",
+          "attempt",
+          "seq",
+          "ts",
+          "type",
+          "payload"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/CommonAttempt"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/CommonSeq"
+          },
+          "ts": {
+            "$ref": "#/components/schemas/CommonTimestamp"
+          },
+          "type": {
+            "const": "training.stats"
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "step",
+              "layers"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/components/schemas/CommonStep"
+              },
+              "layers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "param_norm": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "grad_norm": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "param_absmax": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "grad_absmax": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "Inspection": {
+        "title": "Inspection request and result v1",
+        "description": "inspections/<inspection_id>/request.json and result.json. Never written to events.jsonl.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InspectionRequest"
+          },
+          {
+            "$ref": "#/components/schemas/InspectionResult"
+          }
+        ]
+      },
+      "InspectionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "kind",
+          "inspection_id",
+          "run_id",
+          "checkpoint",
+          "probe_id",
+          "capture",
+          "layers",
+          "heads",
+          "max_tokens"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "kind": {
+            "const": "request"
+          },
+          "inspection_id": {
+            "type": "string",
+            "pattern": "^insp_[0-9a-z]{3,32}$"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/CommonRunId"
+          },
+          "checkpoint": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "latest"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "step"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "step"
+                  },
+                  "step": {
+                    "$ref": "#/components/schemas/CommonStep"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "max_age_steps"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "fresh"
+                  },
+                  "max_age_steps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Reuse an existing checkpoint at most this many steps old instead of forcing a new one."
+                  }
+                }
+              }
+            ]
+          },
+          "probe_id": {
+            "$ref": "#/components/schemas/CommonFingerprint"
+          },
+          "capture": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "attention_probs",
+                "activation_stats",
+                "residual_stats",
+                "logits"
+              ]
+            }
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uniqueItems": true
+          },
+          "heads": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uniqueItems": true
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "InspectionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "kind",
+          "inspection_id",
+          "status",
+          "checkpoint_step",
+          "checkpoint_source",
+          "files"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "kind": {
+            "const": "result"
+          },
+          "inspection_id": {
+            "type": "string",
+            "pattern": "^insp_[0-9a-z]{3,32}$"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "rejected",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "checkpoint_step": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "checkpoint_source": {
+            "enum": [
+              "existing",
+              "fresh",
+              null
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonRelpath"
+            }
+          },
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every automatic reduction applied (fewer layers, shorter probe, ...)."
+          }
+        }
+      },
+      "Modelspec": {
+        "title": "ModelSpec v1",
+        "description": "Resolved, immutable description of a model. Fingerprint = sha256 of the RFC 8785 (JCS) canonical JSON of this document without the 'fingerprint' member.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "kind",
+          "compiler",
+          "config",
+          "dims",
+          "init",
+          "graph",
+          "params",
+          "buffers",
+          "state_dict_keys",
+          "estimates",
+          "fingerprint"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "kind": {
+            "const": "decoder_lm"
+          },
+          "compiler": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "version"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vocab_size",
+              "hidden_size",
+              "num_layers",
+              "num_heads",
+              "sequence_length",
+              "ffn_multiplier",
+              "activation",
+              "norm",
+              "positional_encoding",
+              "attention_impl",
+              "bias",
+              "dropout",
+              "tie_word_embeddings",
+              "seed"
+            ],
+            "properties": {
+              "vocab_size": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "hidden_size": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "num_layers": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "num_heads": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sequence_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "ffn_multiplier": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "activation": {
+                "enum": [
+                  "gelu"
+                ]
+              },
+              "norm": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "eps",
+                  "elementwise_affine",
+                  "bias"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "rmsnorm",
+                      "layernorm"
+                    ]
+                  },
+                  "eps": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "elementwise_affine": {
+                    "type": "boolean"
+                  },
+                  "bias": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "positional_encoding": {
+                "enum": [
+                  "learned"
+                ]
+              },
+              "attention_impl": {
+                "enum": [
+                  "sdpa",
+                  "explicit"
+                ]
+              },
+              "bias": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "attention",
+                  "mlp",
+                  "lm_head"
+                ],
+                "properties": {
+                  "attention": {
+                    "type": "boolean"
+                  },
+                  "mlp": {
+                    "type": "boolean"
+                  },
+                  "lm_head": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "dropout": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "embedding",
+                  "attention",
+                  "residual"
+                ],
+                "properties": {
+                  "embedding": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 1
+                  },
+                  "attention": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 1
+                  },
+                  "residual": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 1
+                  }
+                }
+              },
+              "tie_word_embeddings": {
+                "type": "boolean"
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "dims": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vocab",
+              "d_model",
+              "n_layers",
+              "n_heads",
+              "head_dim",
+              "d_ff",
+              "seq_len"
+            ],
+            "properties": {
+              "vocab": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "d_model": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "n_layers": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "n_heads": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "head_dim": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "d_ff": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "seq_len": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "init": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy",
+              "seed"
+            ],
+            "properties": {
+              "policy": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+_v[0-9]+$"
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "graph": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nodes",
+              "edges"
+            ],
+            "properties": {
+              "nodes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ModelspecNode"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          },
+          "params": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ModelspecParam"
+            }
+          },
+          "buffers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelspecBuffer"
+            }
+          },
+          "state_dict_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "estimates": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "param_count",
+              "weights_bytes_fp32",
+              "adamw_state_bytes_fp32"
+            ],
+            "properties": {
+              "param_count": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Unique parameter elements; tied storages counted once."
+              },
+              "weights_bytes_fp32": {
+                "type": "integer",
+                "minimum": 4
+              },
+              "adamw_state_bytes_fp32": {
+                "type": "integer",
+                "minimum": 8
+              }
+            }
+          },
+          "fingerprint": {
+            "$ref": "#/components/schemas/CommonFingerprint"
+          }
+        }
+      },
+      "ModelspecBuffer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "shape",
+          "dtype",
+          "persistent"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/CommonConcreteShape"
+          },
+          "dtype": {
+            "$ref": "#/components/schemas/CommonDtype"
+          },
+          "persistent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ModelspecNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "type",
+          "in",
+          "out"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*$"
+          },
+          "kind": {
+            "enum": [
+              "module",
+              "op"
+            ],
+            "description": "module: id MUST resolve via get_submodule. op: logical node with no module."
+          },
+          "type": {
+            "type": "string"
+          },
+          "in": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonShape"
+            }
+          },
+          "out": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonShape"
+            }
+          },
+          "viz": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ModelspecParam": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "shape",
+          "dtype",
+          "group",
+          "trainable",
+          "aliases",
+          "init_role"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/CommonConcreteShape"
+          },
+          "dtype": {
+            "$ref": "#/components/schemas/CommonDtype"
+          },
+          "group": {
+            "enum": [
+              "embedding",
+              "attention",
+              "mlp",
+              "norm",
+              "head"
+            ]
+          },
+          "trainable": {
+            "type": "boolean"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "Other state_dict names bound to this same storage (tying)."
+          },
+          "init_role": {
+            "enum": [
+              "embedding",
+              "linear",
+              "linear_residual_out",
+              "norm_weight",
+              "bias"
+            ]
+          }
+        }
+      },
+      "WsFrame": {
+        "title": "WebSocket frame v1",
+        "description": "Server to client text frames on /runs/{run_id}/events. The client sends nothing after the upgrade.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WsFrameEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WsFrameResync"
+          }
+        ]
+      },
+      "WsFrameEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "kind",
+          "event"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "kind": {
+            "const": "event"
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          }
+        }
+      },
+      "WsFrameResync": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "kind",
+          "reason",
+          "last_seq"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "kind": {
+            "const": "resync"
+          },
+          "reason": {
+            "enum": [
+              "cursor_invalid",
+              "client_too_slow"
+            ]
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

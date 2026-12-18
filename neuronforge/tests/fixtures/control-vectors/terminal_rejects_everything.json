@@ -1,0 +1,45 @@
+{
+  "name": "terminal_rejects_everything",
+  "description": "STOPPED is final",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "STOPPED",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "id": 1,
+          "command": "resume"
+        },
+        {
+          "id": 2,
+          "command": "stop"
+        }
+      ],
+      "expect": {
+        "state": "STOPPED",
+        "effects": [],
+        "acks": [
+          {
+            "id": 1,
+            "result": "rejected",
+            "state_after": "STOPPED",
+            "reason": "terminal"
+          },
+          {
+            "id": 2,
+            "result": "rejected",
+            "state_after": "STOPPED",
+            "reason": "terminal"
+          }
+        ]
+      }
+    }
+  ]
+}

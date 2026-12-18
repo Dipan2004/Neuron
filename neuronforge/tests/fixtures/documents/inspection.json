@@ -1,0 +1,134 @@
+{
+  "valid": {
+    "fresh": {
+      "v": 1,
+      "kind": "request",
+      "inspection_id": "insp_001",
+      "run_id": "run_001",
+      "checkpoint": {
+        "mode": "fresh",
+        "max_age_steps": 50
+      },
+      "probe_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "capture": [
+        "attention_probs"
+      ],
+      "layers": [
+        0
+      ],
+      "heads": [
+        0,
+        1
+      ],
+      "max_tokens": 32
+    },
+    "latest": {
+      "v": 1,
+      "kind": "request",
+      "inspection_id": "insp_001",
+      "run_id": "run_001",
+      "checkpoint": {
+        "mode": "latest"
+      },
+      "probe_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "capture": [
+        "attention_probs"
+      ],
+      "layers": [
+        0
+      ],
+      "heads": [
+        0,
+        1
+      ],
+      "max_tokens": 32
+    },
+    "result": {
+      "v": 1,
+      "kind": "result",
+      "inspection_id": "insp_001",
+      "status": "completed",
+      "checkpoint_step": 100,
+      "checkpoint_source": "existing",
+      "files": [
+        "attn.safetensors"
+      ]
+    }
+  },
+  "invalid": {
+    "fresh_without_age": {
+      "v": 1,
+      "kind": "request",
+      "inspection_id": "insp_001",
+      "run_id": "run_001",
+      "checkpoint": {
+        "mode": "fresh"
+      },
+      "probe_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "capture": [
+        "attention_probs"
+      ],
+      "layers": [
+        0
+      ],
+      "heads": [
+        0,
+        1
+      ],
+      "max_tokens": 32
+    },
+    "nothing_captured": {
+      "v": 1,
+      "kind": "request",
+      "inspection_id": "insp_001",
+      "run_id": "run_001",
+      "checkpoint": {
+        "mode": "fresh",
+        "max_age_steps": 50
+      },
+      "probe_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "capture": [],
+      "layers": [
+        0
+      ],
+      "heads": [
+        0,
+        1
+      ],
+      "max_tokens": 32
+    },
+    "negative_layer": {
+      "v": 1,
+      "kind": "request",
+      "inspection_id": "insp_001",
+      "run_id": "run_001",
+      "checkpoint": {
+        "mode": "fresh",
+        "max_age_steps": 50
+      },
+      "probe_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "capture": [
+        "attention_probs"
+      ],
+      "layers": [
+        -1
+      ],
+      "heads": [
+        0,
+        1
+      ],
+      "max_tokens": 32
+    },
+    "path_escape": {
+      "v": 1,
+      "kind": "result",
+      "inspection_id": "insp_001",
+      "status": "completed",
+      "checkpoint_step": 1,
+      "checkpoint_source": "existing",
+      "files": [
+        "../../etc/passwd"
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "valid": {
+    "pause": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "pause",
+      "issued_at": "2026-12-18T10:00:00Z"
+    },
+    "stop": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "stop",
+      "issued_at": "2026-12-18T10:00:00Z",
+      "args": {
+        "checkpoint": false
+      }
+    },
+    "checkpoint_now": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "checkpoint_now",
+      "issued_at": "2026-12-18T10:00:00Z",
+      "args": {
+        "max_age_steps": 50
+      }
+    }
+  },
+  "invalid": {
+    "unknown_command": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "kill",
+      "issued_at": "2026-12-18T10:00:00Z"
+    },
+    "missing_attempt": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "command": "pause",
+      "issued_at": "2026-12-18T10:00:00Z"
+    },
+    "bad_ulid": {
+      "v": 1,
+      "cmd_id": "1",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "pause",
+      "issued_at": "2026-12-18T10:00:00Z"
+    },
+    "args_on_pause": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "pause",
+      "issued_at": "2026-12-18T10:00:00Z",
+      "args": {
+        "checkpoint": true
+      }
+    },
+    "extra_member": {
+      "v": 1,
+      "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+      "run_id": "run_001",
+      "attempt": 1,
+      "command": "pause",
+      "issued_at": "2026-12-18T10:00:00Z",
+      "shell": "rm"
+    }
+  }
+}

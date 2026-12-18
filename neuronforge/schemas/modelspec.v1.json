@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:modelspec:1",
+  "title": "ModelSpec v1",
+  "description": "Resolved, immutable description of a model. Fingerprint = sha256 of the RFC 8785 (JCS) canonical JSON of this document without the 'fingerprint' member.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "compiler", "config", "dims", "init", "graph", "params", "buffers", "state_dict_keys", "estimates", "fingerprint"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "decoder_lm" },
+    "compiler": {
+      "type": "object", "additionalProperties": false, "required": ["name", "version"],
+      "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+    },
+    "config": {
+      "type": "object", "additionalProperties": false,
+      "required": ["vocab_size", "hidden_size", "num_layers", "num_heads", "sequence_length", "ffn_multiplier", "activation", "norm", "positional_encoding", "attention_impl", "bias", "dropout", "tie_word_embeddings", "seed"],
+      "properties": {
+        "vocab_size": { "type": "integer", "minimum": 2 },
+        "hidden_size": { "type": "integer", "minimum": 1 },
+        "num_layers": { "type": "integer", "minimum": 1 },
+        "num_heads": { "type": "integer", "minimum": 1 },
+        "sequence_length": { "type": "integer", "minimum": 1 },
+        "ffn_multiplier": { "type": "integer", "minimum": 1 },
+        "activation": { "enum": ["gelu"] },
+        "norm": {
+          "type": "object", "additionalProperties": false, "required": ["type", "eps", "elementwise_affine", "bias"],
+          "properties": {
+            "type": { "enum": ["rmsnorm", "layernorm"] },
+            "eps": { "type": "number", "exclusiveMinimum": 0 },
+            "elementwise_affine": { "type": "boolean" },
+            "bias": { "type": "boolean" }
+          }
+        },
+        "positional_encoding": { "enum": ["learned"] },
+        "attention_impl": { "enum": ["sdpa", "explicit"] },
+        "bias": {
+          "type": "object", "additionalProperties": false, "required": ["attention", "mlp", "lm_head"],
+          "properties": { "attention": { "type": "boolean" }, "mlp": { "type": "boolean" }, "lm_head": { "type": "boolean" } }
+        },
+        "dropout": {
+          "type": "object", "additionalProperties": false, "required": ["embedding", "attention", "residual"],
+          "properties": {
+            "embedding": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "attention": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "residual": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+          }
+        },
+        "tie_word_embeddings": { "type": "boolean" },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      }
+    },
+    "dims": {
+      "type": "object", "additionalProperties": false,
+      "required": ["vocab", "d_model", "n_layers", "n_heads", "head_dim", "d_ff", "seq_len"],
+      "properties": {
+        "vocab": { "type": "integer", "minimum": 2 }, "d_model": { "type": "integer", "minimum": 1 },
+        "n_layers": { "type": "integer", "minimum": 1 }, "n_heads": { "type": "integer", "minimum": 1 },
+        "head_dim": { "type": "integer", "minimum": 1 }, "d_ff": { "type": "integer", "minimum": 1 },
+        "seq_len": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "init": {
+      "type": "object", "additionalProperties": false, "required": ["policy", "seed"],
+      "properties": { "policy": { "type": "string", "pattern": "^[a-z0-9_]+_v[0-9]+$" }, "seed": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 } }
+    },
+    "graph": {
+      "type": "object", "additionalProperties": false, "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/node" } },
+        "edges": {
+          "type": "array",
+          "items": { "type": "array", "prefixItems": [ { "type": "string" }, { "type": "string" } ], "items": false, "minItems": 2, "maxItems": 2 }
+        }
+      }
+    },
+    "params": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/param" } },
+    "buffers": { "type": "array", "items": { "$ref": "#/$defs/buffer" } },
+    "state_dict_keys": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "estimates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["param_count", "weights_bytes_fp32", "adamw_state_bytes_fp32"],
+      "properties": {
+        "param_count": { "type": "integer", "minimum": 1, "description": "Unique parameter elements; tied storages counted once." },
+        "weights_bytes_fp32": { "type": "integer", "minimum": 4 },
+        "adamw_state_bytes_fp32": { "type": "integer", "minimum": 8 }
+      }
+    },
+    "fingerprint": { "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "type", "in", "out"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*$" },
+        "kind": { "enum": ["module", "op"], "description": "module: id MUST resolve via get_submodule. op: logical node with no module." },
+        "type": { "type": "string" },
+        "in": { "type": "array", "items": { "$ref": "urn:neuronforge:schema:common:1#/$defs/shape" } },
+        "out": { "type": "array", "items": { "$ref": "urn:neuronforge:schema:common:1#/$defs/shape" } },
+        "viz": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "param": {
+      "type": "object", "additionalProperties": false, "required": ["name", "shape", "dtype", "group", "trainable", "aliases", "init_role"],
+      "properties": {
+        "name": { "type": "string" },
+        "shape": { "$ref": "urn:neuronforge:schema:common:1#/$defs/concrete_shape" },
+        "dtype": { "$ref": "urn:neuronforge:schema:common:1#/$defs/dtype" },
+        "group": { "enum": ["embedding", "attention", "mlp", "norm", "head"] },
+        "trainable": { "type": "boolean" },
+        "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Other state_dict names bound to this same storage (tying)." },
+        "init_role": { "enum": ["embedding", "linear", "linear_residual_out", "norm_weight", "bias"] }
+      }
+    },
+    "buffer": {
+      "type": "object", "additionalProperties": false, "required": ["name", "shape", "dtype", "persistent"],
+      "properties": {
+        "name": { "type": "string" },
+        "shape": { "$ref": "urn:neuronforge:schema:common:1#/$defs/concrete_shape" },
+        "dtype": { "$ref": "urn:neuronforge:schema:common:1#/$defs/dtype" },
+        "persistent": { "type": "boolean" }
+      }
+    }
+  }
+}

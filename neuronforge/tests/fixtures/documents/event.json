@@ -1,0 +1,340 @@
+{
+  "valid": {
+    "metrics_nonfinite": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "training.metrics",
+      "payload": {
+        "step": 1,
+        "train_loss": null,
+        "lr": 0.1,
+        "nonfinite": true
+      }
+    },
+    "ack": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.ack",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "ctl_seq": 1,
+        "command": "pause",
+        "result": "applied",
+        "state_before": "RUNNING",
+        "state_after": "PAUSED",
+        "step": 100
+      }
+    },
+    "stopping": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.stopping",
+      "payload": {
+        "step": 100,
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01"
+      }
+    },
+    "stopped": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.stopped",
+      "payload": {
+        "step": 100,
+        "exit_code": 0,
+        "final_checkpoint": "checkpoints/step_000100",
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01"
+      }
+    },
+    "stopped_by_signal": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.stopped",
+      "payload": {
+        "step": 100,
+        "exit_code": 0,
+        "final_checkpoint": "checkpoints/step_000100",
+        "cmd_id": null
+      }
+    },
+    "completed": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.completed",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "outcome": "done"
+      }
+    },
+    "abandoned": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.completed",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "outcome": "abandoned",
+        "reconciled": true,
+        "reason": "worker_died"
+      }
+    },
+    "failed": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.failed",
+      "payload": {
+        "step": 1,
+        "exit_code": 20,
+        "error_code": "E_TELEMETRY_WRITE",
+        "message": "disk full",
+        "cmd_id": null
+      }
+    },
+    "failed_by_command": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.failed",
+      "payload": {
+        "step": 100,
+        "exit_code": 30,
+        "error_code": "E_CHECKPOINT_WRITE",
+        "message": "no space left",
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01"
+      }
+    },
+    "dropped": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "telemetry.dropped",
+      "payload": {
+        "count": 3,
+        "first_step": 10,
+        "last_step": 30,
+        "stream": "metrics"
+      }
+    },
+    "checkpoint": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "checkpoint.saved",
+      "payload": {
+        "step": 100,
+        "path": "checkpoints/step_000100",
+        "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "reconciled": true
+      }
+    }
+  },
+  "invalid": {
+    "seq_zero": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 0,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "training.metrics",
+      "payload": {
+        "step": 1,
+        "train_loss": 1,
+        "lr": 0.1
+      }
+    },
+    "unknown_metric": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "training.metrics",
+      "payload": {
+        "step": 1,
+        "train_loss": 1,
+        "lr": 0.1,
+        "iq": 9
+      }
+    },
+    "failed_with_exit_zero": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.failed",
+      "payload": {
+        "step": 1,
+        "exit_code": 0,
+        "error_code": "E_X",
+        "message": "x",
+        "cmd_id": null
+      }
+    },
+    "failed_without_cmd_id": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.failed",
+      "payload": {
+        "step": 100,
+        "exit_code": 30,
+        "error_code": "E_CHECKPOINT_WRITE",
+        "message": "no space left"
+      }
+    },
+    "ack_bad_result": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.ack",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "ctl_seq": 1,
+        "command": "pause",
+        "result": "maybe",
+        "state_before": "RUNNING",
+        "state_after": "PAUSED",
+        "step": 100
+      }
+    },
+    "stopping_without_cmd_id": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.stopping",
+      "payload": {
+        "step": 100
+      }
+    },
+    "stopped_without_cmd_id": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.stopped",
+      "payload": {
+        "step": 100,
+        "exit_code": 0,
+        "final_checkpoint": "checkpoints/step_000100"
+      }
+    },
+    "ack_without_step": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.ack",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "ctl_seq": 1,
+        "command": "pause",
+        "result": "applied",
+        "state_before": "RUNNING",
+        "state_after": "PAUSED"
+      }
+    },
+    "type_and_payload_disagree": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "run.paused",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "ctl_seq": 1,
+        "command": "pause",
+        "result": "applied",
+        "state_before": "RUNNING",
+        "state_after": "PAUSED",
+        "step": 100
+      }
+    },
+    "completed_bad_outcome": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.completed",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "outcome": "retry"
+      }
+    },
+    "absolute_path": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "checkpoint.saved",
+      "payload": {
+        "step": 1,
+        "path": "/etc/passwd",
+        "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "local_time": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T15:30:00+05:30",
+      "type": "run.paused",
+      "payload": {
+        "step": 1,
+        "cmd_id": null
+      }
+    },
+    "inspection_not_in_event_log": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "inspection.completed",
+      "payload": {
+        "inspection_id": "insp_001",
+        "checkpoint_step": 1
+      }
+    }
+  }
+}

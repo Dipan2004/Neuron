@@ -1,0 +1,35 @@
+{
+  "name": "invalid_file_is_acked_and_quarantined",
+  "description": "schema-invalid command file",
+  "now": "2026-12-18T10:00:00Z",
+  "initial": {
+    "state": "RUNNING",
+    "attempt": 1,
+    "step": 100,
+    "latest_checkpoint_step": null,
+    "seen": [],
+    "ctl_seq": 0
+  },
+  "batches": [
+    {
+      "commands": [
+        {
+          "invalid": "garbage.json",
+          "reason": "schema_invalid"
+        }
+      ],
+      "expect": {
+        "state": "RUNNING",
+        "effects": [],
+        "acks": [
+          {
+            "cmd_id": "invalid:garbage.json",
+            "result": "invalid",
+            "state_after": "RUNNING",
+            "reason": "schema_invalid"
+          }
+        ]
+      }
+    }
+  ]
+}
