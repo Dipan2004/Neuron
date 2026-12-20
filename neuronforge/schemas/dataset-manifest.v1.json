@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:dataset-manifest:1",
+  "title": "Dataset manifest v1",
+  "description": "manifest.json of a prepared dataset directory, written last (ADR-0011). Fingerprint = sha256 of the RFC 8785 canonical JSON of this document without 'fingerprint' and without tokenizer.library (provenance only). Holds no paths and no producer version: identical content, processing and token output give an identical fingerprint. Sequence length is chosen at read time and is not recorded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "kind", "sources", "processing", "tokenizer", "layout", "splits", "stats", "fingerprint"],
+  "properties": {
+    "format_version": { "const": 1 },
+    "kind": { "const": "token_dataset" },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "processing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["normalize", "blank_documents", "malformed_records", "split"],
+      "properties": {
+        "normalize": { "$ref": "urn:neuronforge:schema:dataset-config:1#/$defs/normalize" },
+        "blank_documents": { "enum": ["skip", "error"] },
+        "malformed_records": { "enum": ["skip", "error"] },
+        "split": { "$ref": "urn:neuronforge:schema:dataset-config:1#/$defs/split" }
+      }
+    },
+    "tokenizer": { "oneOf": [ { "$ref": "#/$defs/byte_tokenizer" }, { "$ref": "#/$defs/huggingface_tokenizer" } ] },
+    "layout": { "const": "eos_terminated_documents", "description": "Each split is one stream: tokens of a document, then EOS, repeated. No BOS, no padding." },
+    "splits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["train", "validation"],
+      "properties": {
+        "train": { "allOf": [ { "$ref": "#/$defs/split_file" } ], "properties": { "file": { "const": "train.bin" } } },
+        "validation": { "allOf": [ { "$ref": "#/$defs/split_file" } ], "properties": { "file": { "const": "validation.bin" } } }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["documents_read", "blank_skipped", "malformed_skipped", "malformed_examples"],
+      "properties": {
+        "documents_read": { "$ref": "#/$defs/count", "description": "Documents and records read from all sources, before blank and malformed handling." },
+        "blank_skipped": { "$ref": "#/$defs/count" },
+        "malformed_skipped": { "$ref": "#/$defs/count" },
+        "malformed_examples": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "line", "reason"],
+            "properties": {
+              "source": { "$ref": "#/$defs/count", "description": "Index into sources." },
+              "line": { "type": "integer", "minimum": 1 },
+              "reason": { "type": "string", "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "fingerprint": { "$ref": "urn:neuronforge:schema:common:1#/$defs/fingerprint" }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "content": {
+      "type": "object",
+      "required": ["sha256", "size", "documents"],
+      "properties": {
+        "sha256": { "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256", "description": "Of the raw source bytes." },
+        "size": { "$ref": "#/$defs/count" },
+        "documents": { "$ref": "#/$defs/count", "description": "Documents or records read from this source." }
+      }
+    },
+    "source": {
+      "oneOf": [
+        { "allOf": [ { "$ref": "urn:neuronforge:schema:dataset-config:1#/$defs/text_options" }, { "$ref": "#/$defs/content" } ], "properties": { "format": true, "document": true, "sha256": true, "size": true, "documents": true }, "additionalProperties": false },
+        { "allOf": [ { "$ref": "urn:neuronforge:schema:dataset-config:1#/$defs/jsonl_options" }, { "$ref": "#/$defs/content" } ], "properties": { "format": true, "field": true, "sha256": true, "size": true, "documents": true }, "additionalProperties": false },
+        { "allOf": [ { "$ref": "urn:neuronforge:schema:dataset-config:1#/$defs/csv_options" }, { "$ref": "#/$defs/content" } ], "properties": { "format": true, "column": true, "delimiter": true, "sha256": true, "size": true, "documents": true }, "additionalProperties": false }
+      ]
+    },
+    "byte_tokenizer": {
+      "type": "object", "additionalProperties": false, "required": ["type", "vocab_size", "eos_id"],
+      "properties": { "type": { "const": "byte" }, "vocab_size": { "const": 257 }, "eos_id": { "const": 256 } }
+    },
+    "huggingface_tokenizer": {
+      "type": "object", "additionalProperties": false, "required": ["type", "sha256", "vocab_size", "eos_token", "eos_id", "library"],
+      "properties": {
+        "type": { "const": "huggingface" },
+        "sha256": { "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256", "description": "Of the tokenizer.json bytes." },
+        "vocab_size": { "type": "integer", "minimum": 2, "maximum": 4294967296 },
+        "eos_token": { "type": "string", "minLength": 1 },
+        "eos_id": { "type": "integer", "minimum": 0 },
+        "library": {
+          "description": "Provenance: the tokenizers version that produced the files. Excluded from the fingerprint.",
+          "type": "object", "additionalProperties": false, "required": ["name", "version"],
+          "properties": { "name": { "const": "tokenizers" }, "version": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "split_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "dtype", "endianness", "tokens", "size", "sha256", "documents", "max_document_tokens"],
+      "properties": {
+        "file": { "type": "string" },
+        "dtype": { "enum": ["uint16", "uint32"] },
+        "endianness": { "const": "little" },
+        "tokens": { "$ref": "#/$defs/count", "description": "Including one EOS per document." },
+        "size": { "$ref": "#/$defs/count", "description": "Bytes; equals tokens times the dtype size." },
+        "sha256": { "$ref": "urn:neuronforge:schema:common:1#/$defs/sha256" },
+        "documents": { "$ref": "#/$defs/count" },
+        "max_document_tokens": { "$ref": "#/$defs/count", "description": "Longest document, including its EOS." }
+      }
+    }
+  }
+}

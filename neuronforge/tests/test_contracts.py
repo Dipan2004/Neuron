@@ -16,7 +16,7 @@ from tests.reference import checkpoint, control, eventlog, modelspec, strictjson
 
 ROOT = Path(__file__).resolve().parents[1]
 FX = ROOT / "tests" / "fixtures"
-SCHEMAS = {p.name.removesuffix(".v1.json"): json.loads(p.read_text("utf-8")) for p in (ROOT / "schemas").glob("*.json")}
+SCHEMAS = {p.name.removesuffix(".v1.json"): json.loads(p.read_text("utf-8")) for p in (ROOT / "schemas").glob("*.v1.json")}
 REGISTRY = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in SCHEMAS.values())
 
 
@@ -78,6 +78,11 @@ def test_modelspec_mutations_are_caught(mutate, code):
     spec = load(FX / "modelspec/tiny_tied_rmsnorm.json")
     mutate(spec)
     assert code in modelspec.violations(spec)
+
+
+@pytest.mark.parametrize("seq", [True, 1.0, "1"])
+def test_event_log_rejects_seq_that_only_looks_like_an_integer(seq):
+    assert eventlog.recover(json.dumps({"seq": seq, "attempt": 1}).encode() + b"\n")["error"] == "mid_file_invalid_line"
 
 
 def test_fingerprint_ignores_key_order_and_is_pinned():
@@ -162,7 +167,8 @@ def test_event_log_survives_a_cut_at_every_byte():
         assert got["status"] != "corrupt" and got["last_seq"] == data[:cut].count(b"\n")
 
 
-@pytest.mark.parametrize("bad", ['{"a":NaN}', '{"a":Infinity}', '{"a":1,"a":2}'])
+@pytest.mark.parametrize("bad", ['{"a":NaN}', '{"a":Infinity}', '{"a":1,"a":2}', '{"a":{"b":1,"b":2}}', '{"a":1e999}', '{"a":1}'.encode("utf-16"), "[" * 100_000],
+                         ids=["nan", "infinity", "duplicate_key", "nested_duplicate_key", "overflow", "utf16", "deep_nesting"])  # short ids: Windows caps PYTEST_CURRENT_TEST
 def test_strict_json(bad):
     with pytest.raises(ValueError):
         strictjson.loads(bad)
@@ -230,12 +236,20 @@ def test_sql_migration():
         db.execute("INSERT INTO runs(run_id,path,name,created_at,spec_fingerprint,dataset_fingerprint,trust,state) VALUES('a','b','c','d','e','f','local','BOGUS')")
 
 
-def test_openapi():
+def test_openapi_bundle_is_current_valid_and_self_contained():
     from openapi_spec_validator import validate as validate_openapi
-    text = (ROOT / "schemas/openapi.yaml").read_text("utf-8")
-    validate_openapi(yaml.safe_load(text))
-    for name in re.findall(r"x-schema: ([\w.-]+\.json)", text):
-        assert (ROOT / "schemas" / name).is_file()
+    from tools.bundle_openapi import render
+    raw = (ROOT / "schemas/openapi.bundled.json").read_bytes()
+    assert raw == render(), "run python tools/bundle_openapi.py"
+    api = json.loads(raw)
+    validate_openapi(api)
+    refs = set(re.findall(rb'"\$ref": "([^"]+)"', raw))
+    assert refs
+    for ref in refs:
+        node = api
+        assert ref.startswith(b"#/components/")
+        for part in ref.decode()[2:].split("/"):
+            node = node[part]
 
 
 def test_run_states_agree_across_contracts():

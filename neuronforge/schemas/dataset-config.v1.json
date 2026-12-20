@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neuronforge:schema:dataset-config:1",
+  "title": "Dataset config v1",
+  "description": "Input to data.prepare (ADR-0011). Fully explicit: no defaults. Paths locate inputs only; they are never part of a dataset's identity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "sources", "normalize", "blank_documents", "malformed_records", "tokenizer", "split"],
+  "properties": {
+    "v": { "const": 1 },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "normalize": { "$ref": "#/$defs/normalize" },
+    "blank_documents": { "enum": ["skip", "error"] },
+    "malformed_records": { "enum": ["skip", "error"] },
+    "tokenizer": { "oneOf": [ { "$ref": "#/$defs/byte_tokenizer" }, { "$ref": "#/$defs/huggingface_tokenizer" } ] },
+    "split": { "$ref": "#/$defs/split" }
+  },
+  "$defs": {
+    "path": { "type": "string", "minLength": 1 },
+    "text_options": {
+      "type": "object",
+      "required": ["format", "document"],
+      "properties": { "format": { "const": "text" }, "document": { "enum": ["file", "line", "paragraph"] } }
+    },
+    "jsonl_options": {
+      "type": "object",
+      "required": ["format", "field"],
+      "properties": { "format": { "const": "jsonl" }, "field": { "type": "string", "minLength": 1 } }
+    },
+    "csv_options": {
+      "type": "object",
+      "required": ["format", "column", "delimiter"],
+      "properties": {
+        "format": { "const": "csv" },
+        "column": { "type": "string", "minLength": 1 },
+        "delimiter": { "type": "string", "minLength": 1, "maxLength": 1, "not": { "enum": ["\"", "\n", "\r"] } }
+      }
+    },
+    "source": {
+      "oneOf": [
+        { "allOf": [ { "$ref": "#/$defs/text_options" } ], "required": ["path"], "properties": { "path": { "$ref": "#/$defs/path" }, "format": true, "document": true }, "additionalProperties": false },
+        { "allOf": [ { "$ref": "#/$defs/jsonl_options" } ], "required": ["path"], "properties": { "path": { "$ref": "#/$defs/path" }, "format": true, "field": true }, "additionalProperties": false },
+        { "allOf": [ { "$ref": "#/$defs/csv_options" } ], "required": ["path"], "properties": { "path": { "$ref": "#/$defs/path" }, "format": true, "column": true, "delimiter": true }, "additionalProperties": false }
+      ]
+    },
+    "normalize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unicode", "newlines", "strip"],
+      "properties": {
+        "unicode": { "enum": ["none", "nfc", "nfkc"] },
+        "newlines": { "enum": ["keep", "lf"] },
+        "strip": { "type": "boolean" }
+      }
+    },
+    "byte_tokenizer": {
+      "type": "object", "additionalProperties": false, "required": ["type"],
+      "properties": { "type": { "const": "byte" } }
+    },
+    "huggingface_tokenizer": {
+      "type": "object", "additionalProperties": false, "required": ["type", "path", "eos_token"],
+      "properties": { "type": { "const": "huggingface" }, "path": { "$ref": "#/$defs/path" }, "eos_token": { "type": "string", "minLength": 1 } }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validation_fraction", "seed"],
+      "properties": {
+        "validation_fraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      }
+    }
+  }
+}

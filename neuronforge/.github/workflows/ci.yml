@@ -12,6 +12,7 @@ jobs:
           - {python: "3.13", torch: "2.14.1", numpy: "2.4.6"}
           - {python: "3.14", torch: "2.16.0", numpy: "2.5.5"}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,11 +20,11 @@ jobs:
       - if: runner.os == 'Linux'
         run: pip install torch==${{ matrix.cell.torch }} --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[dev,torch]" torch==${{ matrix.cell.torch }} numpy==${{ matrix.cell.numpy }}
-      - run: pytest -q
-      - name: Fixtures are up to date
+      - run: pytest -q -rs
+      - name: Generated files are up to date
         shell: bash
         run: |
-          python tools/build_fixtures.py && python tools/build_control_vectors.py
+          python tools/build_fixtures.py && python tools/build_control_vectors.py && python tools/bundle_openapi.py
           git diff --exit-code
   rust-probe:
     strategy:
@@ -31,6 +32,18 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - run: cargo test --release --manifest-path tests/probes/eventlog-rs/Cargo.toml
       - run: cargo run --release --manifest-path tests/probes/eventlog-rs/Cargo.toml -- check tests/fixtures/event-stream
+  codegen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate TypeScript types and compile against them
+        working-directory: tests/probes/codegen
+        run: |
+          npx --yes openapi-typescript@7.13.0 ../../../schemas/openapi.bundled.json -o api.ts
+          npx --yes -p typescript@5 tsc --noEmit --strict --skipLibCheck use.ts

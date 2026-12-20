@@ -21,7 +21,7 @@ runs/run_001/
 
 **JSON rules.** UTF-8, LF, no NaN or Infinity (encode as `null` with `nonfinite: true`), no duplicate keys, UTC timestamps ending in `Z`. Integers above 2^53 are decimal strings.
 
-**Compatibility.** Event readers ignore unknown types and members. Every other document is closed: a new member means a new version. Unknown major versions are refused, not guessed.
+**Compatibility.** Event readers ignore unknown types and members. Writers must match the schema exactly. Every other document is closed: a new member means a new version. Unknown major versions are refused, not guessed.
 
 **Fingerprint.** `sha256` of the RFC 8785 canonical JSON without the `fingerprint` member. Plain `json.dumps` is not equivalent: Python writes `1e-05` where RFC 8785 requires `0.00001`.
 

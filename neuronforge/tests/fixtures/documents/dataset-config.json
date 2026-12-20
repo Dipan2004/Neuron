@@ -1,0 +1,633 @@
+{
+  "valid": {
+    "three_formats_byte": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "huggingface_no_validation": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "huggingface",
+        "path": "tok/tokenizer.json",
+        "eos_token": "<|endoftext|>"
+      },
+      "split": {
+        "validation_fraction": 0,
+        "seed": 0
+      }
+    }
+  },
+  "invalid": {
+    "future_version": {
+      "v": 2,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "no_sources": {
+      "v": 1,
+      "sources": [],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "text_without_document_mode": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "jsonl_without_field": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "csv_without_delimiter": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "csv_two_char_delimiter": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";;"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "csv_quote_delimiter": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": "\""
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "option_of_other_format": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph",
+          "field": "text"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "unknown_format": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "parquet",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "missing_normalize_option": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf"
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "unknown_unicode_form": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfd",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "fraction_one": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 1,
+        "seed": 1337
+      }
+    },
+    "negative_seed": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": -1
+      }
+    },
+    "hf_without_eos": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "huggingface",
+        "path": "tok/tokenizer.json"
+      },
+      "split": {
+        "validation_fraction": 0,
+        "seed": 0
+      }
+    },
+    "byte_with_path": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte",
+        "path": "x"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "blank_policy_missing": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      }
+    },
+    "unknown_member": {
+      "v": 1,
+      "sources": [
+        {
+          "format": "text",
+          "path": "corpus/book.txt",
+          "document": "paragraph"
+        },
+        {
+          "format": "jsonl",
+          "path": "corpus/posts.jsonl",
+          "field": "text"
+        },
+        {
+          "format": "csv",
+          "path": "corpus/reviews.csv",
+          "column": "review",
+          "delimiter": ";"
+        }
+      ],
+      "normalize": {
+        "unicode": "nfc",
+        "newlines": "lf",
+        "strip": true
+      },
+      "blank_documents": "skip",
+      "malformed_records": "error",
+      "tokenizer": {
+        "type": "byte"
+      },
+      "split": {
+        "validation_fraction": 0.1,
+        "seed": 1337
+      },
+      "sequence_length": 256
+    }
+  }
+}

@@ -1,5 +1,6 @@
-"""Strict JSON: rejects NaN/Infinity and duplicate keys, which Python's json accepts by default."""
+"""Strict JSON: UTF-8 only, finite numbers, no duplicate keys. Python's json accepts all three mistakes by default."""
 import json
+from math import isfinite
 
 
 def _pairs(pairs):
@@ -13,5 +14,17 @@ def _constant(name):
     raise ValueError(f"non-finite number {name}")
 
 
+def _float(text):
+    value = float(text)
+    if not isfinite(value):  # 1e999
+        raise ValueError(f"number out of range {text}")
+    return value
+
+
 def loads(data):
-    return json.loads(data, object_pairs_hook=_pairs, parse_constant=_constant)
+    if isinstance(data, (bytes, bytearray)):
+        data = data.decode("utf-8")  # json.loads would also guess UTF-16 and UTF-32
+    try:
+        return json.loads(data, object_pairs_hook=_pairs, parse_constant=_constant, parse_float=_float)
+    except RecursionError:
+        raise ValueError("nested too deeply") from None

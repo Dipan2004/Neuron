@@ -1,3 +1,3 @@
-"""NEURON. M0: contracts only, no runtime yet."""
+"""NEURON. M1: ModelSpec compiler (spec) and PyTorch model engine (model). No training yet."""
 
 __version__ = "0.0.0"

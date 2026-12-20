@@ -3,138 +3,211 @@
   "$id": "urn:neuronforge:schema:control-command:1",
   "title": "Control command v1",
   "description": "One file: control/commands/<cmd_id>.json. Published by writing control/tmp/<cmd_id>.json, then renaming. The file stem MUST equal cmd_id. args default to {}.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "v",
-    "cmd_id",
-    "run_id",
-    "attempt",
-    "command",
-    "issued_at"
+  "oneOf": [
+    {
+      "$ref": "#/$defs/pause"
+    },
+    {
+      "$ref": "#/$defs/resume"
+    },
+    {
+      "$ref": "#/$defs/stop"
+    },
+    {
+      "$ref": "#/$defs/checkpoint_now"
+    }
   ],
-  "properties": {
-    "v": {
-      "const": 1
-    },
-    "cmd_id": {
-      "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
-    },
-    "run_id": {
-      "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
-    },
-    "attempt": {
-      "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
-    },
-    "command": {
-      "enum": [
-        "pause",
-        "resume",
-        "stop",
-        "checkpoint_now"
-      ]
-    },
-    "args": {
-      "type": "object"
-    },
-    "issued_at": {
-      "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
-    },
-    "expires_at": {
-      "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
-    },
-    "issuer": {
-      "type": "string",
-      "maxLength": 64
-    }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "command": {
-            "const": "pause"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [],
-            "properties": {}
-          }
+  "$defs": {
+    "pause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "cmd_id",
+        "run_id",
+        "attempt",
+        "command",
+        "issued_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "cmd_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "command": {
+          "const": "pause"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        },
+        "issued_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "issuer": {
+          "type": "string",
+          "maxLength": 64
         }
       }
     },
-    {
-      "if": {
-        "properties": {
-          "command": {
-            "const": "resume"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [],
-            "properties": {}
-          }
+    "resume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "cmd_id",
+        "run_id",
+        "attempt",
+        "command",
+        "issued_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "cmd_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "command": {
+          "const": "resume"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        },
+        "issued_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "issuer": {
+          "type": "string",
+          "maxLength": 64
         }
       }
     },
-    {
-      "if": {
-        "properties": {
-          "command": {
-            "const": "stop"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [],
-            "properties": {
-              "checkpoint": {
-                "type": "boolean",
-                "default": true
-              }
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "cmd_id",
+        "run_id",
+        "attempt",
+        "command",
+        "issued_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "cmd_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "command": {
+          "const": "stop"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "checkpoint": {
+              "type": "boolean",
+              "default": true
             }
           }
+        },
+        "issued_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "issuer": {
+          "type": "string",
+          "maxLength": 64
         }
       }
     },
-    {
-      "if": {
-        "properties": {
-          "command": {
-            "const": "checkpoint_now"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [],
-            "properties": {
-              "max_age_steps": {
-                "type": "integer",
-                "minimum": 0,
-                "default": 0
-              }
+    "checkpoint_now": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "cmd_id",
+        "run_id",
+        "attempt",
+        "command",
+        "issued_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "cmd_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/ulid"
+        },
+        "run_id": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/run_id"
+        },
+        "attempt": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/attempt"
+        },
+        "command": {
+          "const": "checkpoint_now"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "max_age_steps": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
             }
           }
+        },
+        "issued_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "urn:neuronforge:schema:common:1#/$defs/timestamp"
+        },
+        "issuer": {
+          "type": "string",
+          "maxLength": 64
         }
       }
     }
-  ]
+  }
 }

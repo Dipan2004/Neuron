@@ -1,0 +1,55 @@
+{
+  "valid": {
+    "event": {
+      "v": 1,
+      "kind": "event",
+      "event": {
+        "v": 1,
+        "run_id": "run_001",
+        "attempt": 1,
+        "seq": 1,
+        "ts": "2026-12-18T10:00:00Z",
+        "type": "control.ack",
+        "payload": {
+          "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+          "ctl_seq": 1,
+          "command": "pause",
+          "result": "applied",
+          "state_before": "RUNNING",
+          "state_after": "PAUSED",
+          "step": 100
+        }
+      }
+    },
+    "resync": {
+      "v": 1,
+      "kind": "resync",
+      "reason": "client_too_slow",
+      "last_seq": 10
+    }
+  },
+  "invalid": {
+    "bare_event": {
+      "v": 1,
+      "run_id": "run_001",
+      "attempt": 1,
+      "seq": 1,
+      "ts": "2026-12-18T10:00:00Z",
+      "type": "control.ack",
+      "payload": {
+        "cmd_id": "01JFBZ8Q6R5M7T9V1W3X5Y7Z01",
+        "ctl_seq": 1,
+        "command": "pause",
+        "result": "applied",
+        "state_before": "RUNNING",
+        "state_after": "PAUSED",
+        "step": 100
+      }
+    },
+    "resync_without_cursor": {
+      "v": 1,
+      "kind": "resync",
+      "reason": "client_too_slow"
+    }
+  }
+}

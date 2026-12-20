@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,13 +8,22 @@ version = "0.0.0"
 description = "NEURON: local-first visual LLM engineering framework"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# rfc8785: ModelSpec fingerprints. jsonschema: validate_spec checks specs against schemas/. Neither needs torch (ADR-0007).
+dependencies = ["rfc8785>=0.1.4", "jsonschema>=4.23"]
 
 [project.optional-dependencies]
 torch = ["torch>=2.10", "numpy>=2.0.2", "safetensors>=0.8"]
-dev = ["pytest>=8", "jsonschema>=4.23", "rfc8785>=0.1.4", "pyyaml>=6", "openapi-spec-validator>=0.7"]
+data = ["numpy>=2.0.2"]  # memory-mapped token reading; prepare and the byte tokenizer need neither extra (ADR-0011)
+hf-tokenizers = ["tokenizers>=0.21,<1"]  # local tokenizer.json files; never downloads. 1.0 dropped encode_batch/token_to_id (ADR-0011)
+dev = ["pytest>=8", "pyyaml>=6", "openapi-spec-validator>=0.7"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["python/neuronforge"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "neuronforge/schemas"  # validate_spec reads modelspec.v1.json at runtime
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

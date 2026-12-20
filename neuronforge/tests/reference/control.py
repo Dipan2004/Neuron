@@ -15,7 +15,7 @@ def apply_batch(st, commands, now):
     def ack(cmd_id, command, result, before, **extra):
         st["ctl_seq"] += 1
         acks.append({"cmd_id": cmd_id, "command": command, "ctl_seq": st["ctl_seq"], "result": result,
-                     "state_before": before, "state_after": st["state"], **extra})
+                     "state_before": before, "state_after": st["state"], "step": st["step"], **extra})
 
     bad = sorted((c for c in commands if "invalid" in c), key=lambda c: c["invalid"])
     good = sorted((c for c in commands if "invalid" not in c), key=lambda c: c["id"])

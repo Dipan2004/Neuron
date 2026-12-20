@@ -1,0 +1,1184 @@
+{
+  "valid": {
+    "byte": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "huggingface": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "huggingface",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "vocab_size": 50257,
+        "eos_token": "<|endoftext|>",
+        "eos_id": 50256,
+        "library": {
+          "name": "tokenizers",
+          "version": "0.22.2"
+        }
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "invalid": {
+    "source_has_path": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10,
+          "path": "/home/me/book.txt"
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "source_without_hash": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "producer_version": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "created_by": {
+        "name": "neuronforge",
+        "version": "0.0.0"
+      }
+    },
+    "sequence_length_recorded": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "sequence_length": 256
+    },
+    "big_endian": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "big",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "int8_dtype": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "int8",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "wrong_split_file": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "../x.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "missing_validation_split": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "byte_vocab_wrong": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 256,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "hf_without_library": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "huggingface",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "vocab_size": 50257,
+        "eos_token": "<|endoftext|>",
+        "eos_id": 50256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "too_many_examples": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          },
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "fingerprint_without_prefix": {
+      "format_version": 1,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "future_format": {
+      "format_version": 2,
+      "kind": "token_dataset",
+      "sources": [
+        {
+          "format": "text",
+          "document": "line",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 120,
+          "documents": 10
+        },
+        {
+          "format": "csv",
+          "column": "review",
+          "delimiter": ",",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "size": 64,
+          "documents": 3
+        }
+      ],
+      "processing": {
+        "normalize": {
+          "unicode": "nfc",
+          "newlines": "lf",
+          "strip": true
+        },
+        "blank_documents": "skip",
+        "malformed_records": "skip",
+        "split": {
+          "validation_fraction": 0.1,
+          "seed": 1337
+        }
+      },
+      "tokenizer": {
+        "type": "byte",
+        "vocab_size": 257,
+        "eos_id": 256
+      },
+      "layout": "eos_terminated_documents",
+      "splits": {
+        "train": {
+          "file": "train.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 100,
+          "size": 200,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 9,
+          "max_document_tokens": 12
+        },
+        "validation": {
+          "file": "validation.bin",
+          "dtype": "uint16",
+          "endianness": "little",
+          "tokens": 12,
+          "size": 24,
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "documents": 1,
+          "max_document_tokens": 12
+        }
+      },
+      "stats": {
+        "documents_read": 13,
+        "blank_skipped": 2,
+        "malformed_skipped": 1,
+        "malformed_examples": [
+          {
+            "source": 1,
+            "line": 3,
+            "reason": "row has 3 fields, header has 2"
+          }
+        ]
+      },
+      "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

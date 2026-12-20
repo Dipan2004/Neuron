@@ -5,3 +5,4 @@ __pycache__/
 dist/
 tests/probes/eventlog-rs/target/
 tests/probes/eventlog-rs/Cargo.lock
+tests/probes/codegen/api.ts

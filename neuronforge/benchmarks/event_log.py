@@ -1,4 +1,4 @@
-"""ADR-0009 evidence: event-log scan (Python vs Rust) and event-write cost against a real training step.
+"""ADR-0009 evidence: event-log scan and event-write cost. Implementation-level results, not a language-speed comparison.
 
     cargo build --release --manifest-path tests/probes/eventlog-rs/Cargo.toml
     python benchmarks/event_log.py          # needs orjson; torch is optional
@@ -16,11 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 EXE = ROOT / "tests/probes/eventlog-rs/target/release" / ("eventlog-probe.exe" if os.name == "nt" else "eventlog-probe")
 N = 1_000_000
 
-# Same checks as the Rust probe, streaming, so only the language and parser differ.
 SCAN = """
 import sys
-if sys.argv[2] == "orjson":
+sys.path.insert(0, sys.argv[3])
+mode = sys.argv[2]
+if mode == "orjson":
     from orjson import loads
+elif mode == "strict":
+    from tests.reference.strictjson import loads
 else:
     from json import loads
 last = att = 0
@@ -87,11 +90,17 @@ def main():
                 f.write(json.dumps(event(i), separators=(",", ":")).encode() + b"\n")
         write_us = (time.perf_counter() - t) / N * 1e6
         print(f"log: {N:,} events, {path.stat().st_size / 2**20:.0f} MiB")
-        for label, cmd in [("python json", [sys.executable, "-c", SCAN, str(path), "json"]),
-                           ("python orjson", [sys.executable, "-c", SCAN, str(path), "orjson"]),
-                           ("rust serde_json", [str(EXE), "scan", str(path)])]:
-            s, rss = run(cmd)
-            print(f"scan {label:16} {s:6.2f} s  {N / s / 1e6:5.2f} M events/s  peak {rss or float('nan'):.0f} MiB")
+        python = lambda mode: [sys.executable, "-c", SCAN, str(path), mode, str(ROOT)]
+        rust = lambda mode: [str(EXE), "scan", mode, str(path)]
+        # Compare rows only within one workload. Each does the same checks on the same objects.
+        for work, rows in {
+            "full parse": [("python json", python("json")), ("python orjson", python("orjson")), ("rust Value", rust("value"))],
+            "strict parse": [("python json + hooks", python("strict")), ("rust visitor", rust("strict"))],
+            "envelope only": [("rust IgnoredAny", rust("envelope"))],
+        }.items():
+            for label, cmd in rows:
+                s, rss = run(cmd)
+                print(f"{work:14} {label:20} {s:6.2f} s  {N / s / 1e6:5.2f} M events/s  peak {rss or float('nan'):.0f} MiB")
     print(f"write from python: {write_us:.1f} us per event")
     if step := train_step_ms():
         print(f"train step, 1.08M params, batch 8x256, CPU: {step:.0f} ms -> one event per step is {write_us / step / 10:.4f}% of it")

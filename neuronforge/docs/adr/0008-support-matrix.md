@@ -1,5 +1,5 @@
 # ADR-0008: Supported versions
-Status: proposed (amendment F, question 5). Checked 18 December 2026.
+Status: **conditionally approved** (18 December 2026). Final approval waits on Windows and macOS CI, and a version check inside Kaggle.
 
 `requires-python = ">=3.12"`, `torch>=2.10`, `numpy>=2.0.2`.
 
