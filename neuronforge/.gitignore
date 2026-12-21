@@ -6,3 +6,6 @@ dist/
 tests/probes/eventlog-rs/target/
 tests/probes/eventlog-rs/Cargo.lock
 tests/probes/codegen/api.ts
+# Local pytest and process-probe artifacts
+/.tmp*/
+*.tmp

@@ -1,0 +1,60 @@
+{
+  "valid": {
+    "adamw_cosine": {
+      "schema_version": 1,
+      "dataset": {"path": "datasets/tiny", "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "seed": 1337,
+      "batch": {"micro_batch_size": 8, "grad_accum_steps": 1},
+      "length": {"max_steps": 1000},
+      "optimizer": {"type": "adamw", "lr": 0.0003, "beta1": 0.9, "beta2": 0.95, "eps": 1e-8, "weight_decay": 0.1},
+      "scheduler": {"type": "linear_warmup_cosine", "warmup_steps": 100, "min_lr_ratio": 0.1},
+      "grad_clip": {"max_norm": 1.0},
+      "eval": {"every_steps": 100, "batches": 20},
+      "logging": {"every_steps": 10},
+      "checkpoint": {"every_steps": 200, "every_minutes": 0, "keep_last": null},
+      "runtime": {"device": "cpu", "dtype": "fp32", "num_threads": null, "deterministic": true}
+    },
+    "sgd_constant_no_clip_full_eval": {
+      "schema_version": 1,
+      "dataset": {"path": "datasets/other", "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+      "seed": 0,
+      "batch": {"micro_batch_size": 1, "grad_accum_steps": 2},
+      "length": {"max_steps": 1},
+      "optimizer": {"type": "sgd", "lr": 0.01, "momentum": 0, "nesterov": false, "weight_decay": 0},
+      "scheduler": {"type": "constant"},
+      "grad_clip": {"max_norm": null},
+      "eval": {"every_steps": 0, "batches": null},
+      "logging": {"every_steps": 1},
+      "checkpoint": {"every_steps": 0, "every_minutes": 0, "keep_last": 1},
+      "runtime": {"device": "cpu", "dtype": "fp32", "num_threads": 1, "deterministic": false}
+    }
+  },
+  "invalid": {
+    "future_schema_version": {"schema_version": 2},
+    "unknown_top_level_member": {"schema_version": 1, "unexpected": true},
+    "dataset_empty_path": {"schema_version": 1, "dataset": {"path": "", "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "dataset_bad_fingerprint": {"schema_version": 1, "dataset": {"path": "x", "fingerprint": "sha256:xyz"}},
+    "dataset_extra_member": {"schema_version": 1, "dataset": {"path": "x", "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "mtime": 1}},
+    "seed_boolean": {"schema_version": 1, "seed": true},
+    "batch_zero": {"schema_version": 1, "batch": {"micro_batch_size": 0, "grad_accum_steps": 1}},
+    "batch_boolean": {"schema_version": 1, "batch": {"micro_batch_size": true, "grad_accum_steps": 1}},
+    "max_steps_zero": {"schema_version": 1, "length": {"max_steps": 0}},
+    "adamw_missing_eps": {"schema_version": 1, "optimizer": {"type": "adamw", "lr": 0.1, "beta1": 0.9, "beta2": 0.99, "weight_decay": 0}},
+    "adamw_lr_zero": {"schema_version": 1, "optimizer": {"type": "adamw", "lr": 0, "beta1": 0.9, "beta2": 0.99, "eps": 1e-8, "weight_decay": 0}},
+    "adamw_beta_one": {"schema_version": 1, "optimizer": {"type": "adamw", "lr": 0.1, "beta1": 1, "beta2": 0.99, "eps": 1e-8, "weight_decay": 0}},
+    "optimizer_unknown_type": {"schema_version": 1, "optimizer": {"type": "rmsprop", "lr": 0.1}},
+    "sgd_nesterov_wrong_type": {"schema_version": 1, "optimizer": {"type": "sgd", "lr": 0.1, "momentum": 0.9, "nesterov": 1, "weight_decay": 0}},
+    "constant_scheduler_extra": {"schema_version": 1, "scheduler": {"type": "constant", "warmup_steps": 0}},
+    "warmup_negative": {"schema_version": 1, "scheduler": {"type": "linear_warmup_cosine", "warmup_steps": -1, "min_lr_ratio": 0.1}},
+    "warmup_ratio_above_one": {"schema_version": 1, "scheduler": {"type": "linear_warmup_cosine", "warmup_steps": 0, "min_lr_ratio": 1.1}},
+    "clip_zero": {"schema_version": 1, "grad_clip": {"max_norm": 0}},
+    "eval_batches_zero": {"schema_version": 1, "eval": {"every_steps": 1, "batches": 0}},
+    "logging_every_zero": {"schema_version": 1, "logging": {"every_steps": 0}},
+    "checkpoint_keep_zero": {"schema_version": 1, "checkpoint": {"every_steps": 0, "every_minutes": 0, "keep_last": 0}},
+    "checkpoint_minutes_negative": {"schema_version": 1, "checkpoint": {"every_steps": 0, "every_minutes": -0.1, "keep_last": null}},
+    "runtime_cuda": {"schema_version": 1, "runtime": {"device": "cuda", "dtype": "fp32", "num_threads": null, "deterministic": true}},
+    "runtime_fp16": {"schema_version": 1, "runtime": {"device": "cpu", "dtype": "fp16", "num_threads": null, "deterministic": true}},
+    "runtime_threads_zero": {"schema_version": 1, "runtime": {"device": "cpu", "dtype": "fp32", "num_threads": 0, "deterministic": true}},
+    "missing_required_members": {"schema_version": 1, "dataset": {"path": "x", "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
+  }
+}

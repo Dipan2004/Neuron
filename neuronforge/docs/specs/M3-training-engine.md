@@ -60,7 +60,7 @@
 | Studio, Rust training code, SQLite, server, API | DEFERRED | M5 |
 | File-based control, pause/resume, heartbeat, detached workers, CLI, exit-code mapping | DEFERRED | M4 |
 | `training.stats` per-layer statistics, inspection | DEFERRED | M6 |
-| Forking or extending a finished run; restarting a run in place | DEFERRED | After M3 |
+| Rewinding or forking a run into a new run; extending a finished run; restarting a run in place | DEFERRED | A future new-run operation; M3 runs are linear |
 | Distributed or multi-GPU training, LoRA, adapters, cloud training | DEFERRED | Out of roadmap |
 | Model export to a registry or Hugging Face format | DEFERRED | Registry milestone |
 | Any new event type, checkpoint format or run-directory file | DEFERRED | Contracts stay frozen |
@@ -103,7 +103,8 @@ Nothing here is new; M3 must simply honour it.
                                                 │
  Trainer(run).fit() / .resume()                 │
         ▼                                       ▼
-  [RNG guard] ─ run.lock ─ repair log ─ journal recovery ─ preflight ─ (verify + load checkpoint) ─ run.started
+  [process Trainer guard] ─ [RNG guard] ─ run.lock ─ repair/read log ─ calculate recovery ─ preflight
+       ─ (verify latest checkpoint; restore or initialize) ─ run.started ─ recovered completions
         │
         ▼
  ┌──────────────────── training loop, one thread ────────────────────┐
@@ -115,22 +116,22 @@ Nothing here is new; M3 must simply honour it.
   EventWriter thread ──────────► events.jsonl            checkpoints/step_000200/…
 ```
 
-### 3.1 Startup order (every step depends on the previous)
-1. **Open the run directory.** Schema-validate `metadata.json`, `spec.json`, `train_config.json`. Check that fingerprints agree with `metadata.json`. Failure raises with no event.
-2. **Enter the RNG guard** (section 9), so everything after this point, including M1's model initialization, is isolated.
-3. **Take `run.lock`**, non-blocking. Failure is `E_RUN_LOCKED`, no event.
-4. **Repair `events.jsonl`** (ADR-0004). Corruption is `E_EVENT_LOG_CORRUPT`, no event.
-5. **Attempt = last attempt + 1.** Start the event writer.
-6. **Journal recovery** (ADR-0003): append `control.completed` for open promises.
-7. **Delete orphan `step_*.tmp/`** directories. List complete checkpoints.
-8. **Preflight** (12.1). Failure writes `run.failed` (step = resume step or 0) and raises. No `run.started` is written for that attempt.
-9. **Resume only:** choose and fully verify a checkpoint before touching a model.
-10. **Apply runtime settings** (threads, deterministic algorithms), remembering previous values.
-11. **Build the model through M1.** Fresh run: initialize, then seed the run RNG. Resume: load weights and states.
-12. **Write `run.started`** (critical), then `resume.env_mismatch` if the environment differs.
-13. **Run the loop.** On exit, always restore runtime settings and caller RNG states, release the lock and close the writer.
+### 3.1 Startup and shutdown order (every step depends on the previous)
+1. Validate the call and the Trainer's single-use state. Caller misuse (section 6.1) writes no event and establishes no attempt.
+2. Acquire the process-wide Trainer guard (section 9.6), then enter the RNG guard (section 9). Failure to acquire the Trainer guard is immediate and writes no event.
+3. Acquire `run.lock`, non-blocking. Failure is `E_RUN_LOCKED`, no event. No run-directory recovery or cleanup occurs before the lock is held.
+4. Repair `events.jsonl` using ADR-0004. Mid-file corruption is `E_EVENT_LOG_CORRUPT`, with no event and no change to the corrupt log.
+5. Read the repaired event history. Under the lock, remove only the checkpoint orphans allowed by section 10.3, then inspect checkpoint candidates. Calculate pending command-journal reconciliations from the repaired events and complete checkpoint steps. Do not append reconciliation events or move command files yet.
+6. Perform preflight (12.1), including full verification of the latest checkpoint candidate for `resume()`. A resume call with no candidate is caller misuse and is rejected without an attempt. If preflight fails, establish the new attempt only to write `run.failed` as its first event, close the writer, and defer checkpoint-event and command-journal reconciliation. No `run.started` is written.
+7. On successful preflight, establish attempt = last attempt + 1 and start the EventWriter. Apply runtime settings while inside the RNG guard.
+8. **Fresh run:** build and validate through M1, then seed the run RNG. **Resume:** verify the latest candidate before model-state mutation; build model, optimizer and sampler, then restore checkpoint state and run RNG.
+9. Emit `run.started` as the first event for the successful attempt, followed by any required `resume.env_mismatch` event.
+10. Append buffered recovered `control.completed` events after `run.started`, preserving each original `cmd_id` and setting `reconciled: true`. Do not re-execute an acknowledged command. Only after reconciliation may the loop process new controls. Move acknowledged command files only after the completion events are durable, where file-backed control applies; M3 does not implement file-based command reading or movement.
+11. Run training. Coalesce checkpoint triggers at each optimizer-step boundary (10.3), evaluate and emit metrics according to sections 8 and 11.
+12. Handle terminal control effects, final validation and any required final checkpoint. Emit the terminal event last, except for a `control.completed` explicitly required by ADR-0003.
+13. Flush and close the writer. Restore the signal handler, runtime settings and caller RNG state, release `run.lock`, then release the process-wide Trainer guard. Cleanup runs on every exit path.
 
-Errors before step 4 never write events. Errors from step 8 on do.
+The preflight-failure path opens an EventWriter only to write `run.failed`; it never writes `run.started` or recovered completions. Failures before an event writer can be opened are reported as best effort under section 11.1. Event sequence numbers continue from the repaired log across attempts.
 
 ## 4. Module and file structure [MUST]
 
@@ -258,9 +259,12 @@ Closed, versioned like the other M0 schemas.
 | `runtime.deterministic` | Applies `torch.use_deterministic_algorithms(True)` strictly. Default true |
 | Cross-field (code, not schema) | `warmup_steps < max_steps`; `nesterov` requires `momentum > 0`; dataset large enough (7.5); `micro_batch_size × grad_accum_steps` windows fit one epoch |
 | Fingerprint | `sha256:` plus the hash of RFC 8785 canonical JSON of the document minus `dataset.path`, with M0's canonicalization |
-| Defaults the SDK fills | AdamW, lr 3e-4, betas 0.9 and 0.95, weight decay 0.1; warmup 5% of steps, `min_lr_ratio` 0.1; clip 1.0; logging every 10 steps. These are conventional choices, not measured |
-| Epochs | `TrainConfig.for_epochs(n, dataset)` resolves to `max_steps = n × ⌊windows ÷ (micro_batch × accum)⌋`. The snapshot stores only `max_steps` |
-| File reading | `.json` only. A `.yaml` path raises a clear error, unless M3-0 finds PyYAML already a runtime dependency of M1 [OPTIONAL] |
+| Defaults the SDK fills | AdamW, lr 3e-4, betas 0.9 and 0.95, `eps=1e-8`, weight decay 0.1; `warmup_steps = max_steps // 20` (floor division, so it is 0 for 1–19 steps and 1 at 20), `min_lr_ratio` 0.1; clip 1.0; logging every 10 steps. These are conventional choices, not measured |
+| Checkpoint defaults | `checkpoint.every_steps=0` and `checkpoint.every_minutes=0` each disable that periodic trigger; `checkpoint.keep_last=null` retains all checkpoints |
+| Epochs | `TrainConfig.for_epochs(n, dataset, sequence_length)` resolves to `max_steps = n × ⌊windows ÷ (micro_batch × accum)⌋`. `sequence_length` is required because the M2 Dataset does not store the M1 model's sequence length. The snapshot stores only `max_steps` |
+| File reading | `.json` only. A `.yaml` path raises a clear error. YAML is optional only if PyYAML is an existing runtime dependency. |
+
+`validate_config(document, *, dataset=None, sequence_length=None)` always performs schema and static cross-field validation. Dataset-size validation requires `dataset` and `sequence_length` together; supplying only one is an error. It reads train and validation token counts from the M2 dataset manifest and calls the M2 window-count helper; it does not call `Dataset.tokens()` or read/map token bytes. `TrainConfig.validate_for(spec, dataset)` obtains the sequence length from the actual M1 ModelSpec (`spec["dims"]["seq_len"]`), checks it equals `spec["config"]["sequence_length"]`, and performs the paired dataset validation. `load(path, *, dataset, spec)` requires both runtime objects and validates the loaded JSON this way. Any later training entry point accepting an in-memory TrainConfig must call `validate_for` before training; schema-only validation is not sufficient to start a run.
 
 ## 6. Public API [MUST]
 
@@ -278,7 +282,6 @@ run     = create_run("runs", spec=spec, dataset=prepared, config=cfg, name="tiny
 control = InProcessControl()
 result  = Trainer(run, control=control, dataset_dir=None).fit()          # new run only
 result  = Trainer(open_run("runs/run_001")).resume()                      # newest verified checkpoint
-result  = Trainer(open_run("runs/run_001")).resume(checkpoint=400)        # a specific step
 
 control.request_stop(checkpoint=True)   -> cmd_id
 control.request_checkpoint(max_age_steps=0) -> cmd_id
@@ -289,9 +292,12 @@ model, spec = checkpoint.load_model(path, device=None)     # weights only; devic
 
 ### 6.1 Behaviour
 - **`create_run`** creates `runs/run_NNN/` with an exclusive `mkdir` (retrying the next number on collision) and writes `metadata.json` (`trust: "local"`, `parent` omitted), `spec.json` and `train_config.json`. Run ids match `^run_[0-9a-z]{3,32}$`.
-- **`fit()`** requires a fresh run (no events). Otherwise `E_RUN_NOT_FRESH`, with the message "create a new run, or call resume()". Training a run that crashed before its first checkpoint requires a new run; restarting in place is deferred.
-- **`resume()`** requires at least one complete checkpoint (`E_CHECKPOINT_NOT_FOUND`) and a run that has not completed (`E_RUN_COMPLETED`).
-- **`RunResult`**: `run_dir`, `state` (`"COMPLETED"` or `"STOPPED"`), `step`, `final_checkpoint`, `last_metrics`.
+- **Public signatures:** `Trainer(run, control=None, dataset_dir=None)`, `Trainer.fit() -> RunResult`, `Trainer.resume() -> RunResult`, and `train(spec, prepared, config, *, runs_dir="runs", name)`. `name` is required. `resume()` has no checkpoint-selection argument.
+- **Single-use Trainer:** one instance may call exactly one of `fit()` or `resume()`. A second call is caller misuse, rejected before acquiring `run.lock` or opening an EventWriter, with no event or attempt.
+- **Freshness:** `fit()` requires no `run.started` in repaired history and no complete, verified checkpoint. A preflight `run.failed` alone does not make a run non-fresh. Incomplete/orphan checkpoint directories are not valid checkpoints and are cleaned only while holding `run.lock`. If the history has no `run.started` but contains events other than preflight `run.failed` records, reject it as not fresh; do not discard those records. A complete checkpoint makes the run not fresh. If `fit()` encounters a manifest-bearing but invalid checkpoint candidate, fail preflight with its specific checkpoint error rather than treating it as valid, ignoring it, or overwriting its step directory. Otherwise raise `E_RUN_NOT_FRESH` with the message "create a new run, or call resume()".
+- **`resume()`** selects the latest checkpoint candidate and fully verifies it. It never silently falls back. No candidate is caller misuse: `E_CHECKPOINT_NOT_FOUND`, no event and no attempt. A corrupt or incompatible candidate is a preflight failure: emit `run.failed` and raise the specific checkpoint error. A completed run is caller misuse: `E_RUN_COMPLETED`, no event and no attempt.
+- **`RunResult`** is frozen and contains `run_dir`, `run_id`, `attempt`, `state` (`"COMPLETED"` or `"STOPPED"`), `step`, `final_checkpoint`, `last_metrics`, and `warnings`. Completed results always have `final_checkpoint`. A stopped result has a checkpoint when the stop policy requested or reused one; it may be `None` when checkpointing was disabled.
+- **`train()`** creates a run through `create_run`, constructs one Trainer, calls `fit()`, and returns its `RunResult`. Training exceptions carry `run_dir` and `run_id` once the run has been allocated.
 - **Errors:** `fit()` and `resume()` write `run.failed` (when allowed by 3.1), close the writer, then raise a `TrainingError` subclass. Ctrl+C and `request_stop` are not errors: they return `STOPPED`.
 - **`InProcessControl`** accepts only stop and checkpoint. `pause` and `resume` commands are not part of this API.
 - **Imports:** `import neuronforge` must not import torch, NumPy or the training package. Importing `neuronforge.training` without the `torch` extra raises one clear message naming the extra.
@@ -387,6 +393,8 @@ If loss or gradient norm is NaN or infinite: nothing is applied, a `training.met
 ### 8.7 Validation
 `model.eval()` and `torch.no_grad()`, then restore the previous modes. It must not change parameters, gradients, optimizer state or any RNG state. The result is token-weighted: summed negative log-likelihood divided by total tokens. A periodic evaluation runs after the optimizer step at `step % eval.every_steps == 0`, and a final one when training ends.
 
+A non-finite validation loss is a training failure: emit the applicable `training.metrics` event with `nonfinite: true` and `val_loss: null`, then emit `run.failed` with `E_NONFINITE`. Do not emit `run.completed` or write a checkpoint after this failure. A run must not complete with invalid validation loss.
+
 ## 9. RNG isolation and reproducibility [MUST]
 
 ### 9.1 Guarantee (your decision 4)
@@ -421,6 +429,12 @@ Not claimed: bit-identity across hardware or library versions, or on GPU.
 - `torch.use_deterministic_algorithms(True)` strictly when `deterministic` (an operation without a deterministic variant raises; opt out with `deterministic: false`). `num_threads` is applied when set. Using more than one thread with `deterministic: true` logs a notice that Tier 0 is not claimed.
 - Previous determinism flag and thread count are restored on exit, even on error.
 - The i7-1255U has performance and efficiency cores (from memory). A single-threaded process may migrate between them. If Tier 0 tests prove flaky on this machine, pin CPU affinity in the tests; this is a risk to observe (R-4), not an expectation.
+
+### 9.6 Process-wide Trainer guard
+The RNG generators, PyTorch thread count, deterministic-algorithm settings and main-thread SIGINT handler are process-global. `run.lock` protects only one run across processes and does not serialize Trainers operating on different runs in the same process. M3-8 therefore uses one process-wide, non-blocking Trainer lifecycle guard:
+- Only one Trainer lifecycle may be active per Python process. A concurrent second Trainer fails immediately before entering `Runtime.guard()` or acquiring a run lock.
+- Acquire the guard before entering `Runtime.guard()`. Release it only after writer closure, signal-handler restoration, runtime/RNG restoration and run-lock release.
+- Nested `Runtime.guard()` usage remains supported. Other threads drawing from process-global RNGs during a Trainer lifecycle remain unsupported, as in 9.3.
 
 ## 10. Checkpoints and resume [MUST]
 
@@ -459,6 +473,12 @@ A directory without a valid manifest is not a checkpoint. All file operations go
 
 **When saved:** every `checkpoint.every_steps`, every `every_minutes` of monotonic time, on stop, on `checkpoint_now`, and at the end. **Never after a failure**, because the state may be half-updated.
 
+At each optimizer-step boundary, coalesce all due triggers into at most one save call. When several triggers require a save at one step, use this deterministic event `reason` precedence: `stop`, `command`, `final`, `interval`, then `time`. A periodic trigger coinciding with the final step therefore causes one save with reason `final`. A stop immediately after a checkpoint at the same step reuses that verified checkpoint. Multiple `checkpoint_now` requests in one batch follow ADR-0003 coalescing. Identify an existing checkpoint by step, path and manifest hash: reuse a verified exact-step checkpoint; never overwrite an invalid existing step directory. If an invalid manifest-bearing directory remains, fail explicitly. Manifest-less and `.tmp` orphan cleanup is permitted only under `run.lock` and follows the rules above.
+
+`checkpoint.save()` emits `checkpoint.saved` internally after manifest publication and before retention. M3-8 passes it a narrow Trainer-owned adapter that captures the event. An ordinary successful checkpoint emits the captured event exactly once. A successful `checkpoint_now` submits the captured `checkpoint.saved` and corresponding `control.completed` together, in that order, through `EventWriter.critical(*events)`. This batch is ordered and durable but not crash-atomic; ADR-0003 recovery remains authoritative.
+
+If publication fails before manifest publication, no successful `checkpoint.saved` is emitted. If publication succeeds but the EventWriter fails, the checkpoint remains valid; report telemetry failure and reconcile the missing event on a later attempt. If publication succeeds but retention fails, preserve the captured `checkpoint.saved` event, report the original checkpoint failure, and do not report the command as done. For a command-caused retention failure, append the saved event, then `run.failed` with the command ID and `control.completed` with outcome `failed`, as required by ADR-0003. No event or exception may label the checkpoint itself corrupt merely because retention failed. An exception alone does not prove publication failed.
+
 **Retention:** after a new checkpoint is complete, delete older ones beyond `keep_last`. Delete `manifest.json` first, then the files, so a crash mid-deletion leaves something that does not exist to readers. The newest and the final checkpoint are never deleted.
 
 ### 10.4 Verification before resume (hostile input)
@@ -474,7 +494,9 @@ A directory without a valid manifest is not a checkpoint. All file operations go
 | `step ≤ max_steps` | `E_CHECKPOINT_MISMATCH` |
 | Unknown `format_version` | `E_CHECKPOINT_UNSUPPORTED` |
 
-**No silent fallback.** If the newest complete checkpoint fails verification, `resume()` fails and names the file. Falling back would change the training result unannounced. The caller may pass `checkpoint=<step>` explicitly.
+**Latest-only resume; no rewind.** `resume()` selects the latest checkpoint candidate, then fully verifies it. If that candidate is corrupt or incompatible, resume fails with the checkpoint path and relevant reason; it never falls back to an older candidate. The caller may explicitly quarantine or delete the corrupt candidate and retry. M3 does not implement checkpoint archive management or in-place rewind. Rewinding belongs to a future fork operation that creates a new run referencing a parent checkpoint; M3 does not change the run metadata schema or implement fork support.
+
+**Checkpoint event reconciliation.** After event-log repair, compare complete, verified checkpoint manifests with durable `checkpoint.saved` events. A matching event is identified by run identity, checkpoint path/step and manifest hash. For each verified checkpoint without a matching durable event, append one `checkpoint.saved` with `reconciled: true`. This reconciliation is idempotent. On a successful attempt it happens after `run.started`; a preflight failure defers it. No new event fields, event types or checkpoint files are introduced.
 
 **Optimizer restore:** build a complete `state_dict` in memory from the safetensors and JSON files, with parameter indices defined by our own group order, then call `optimizer.load_state_dict`. The CI matrix (torch 2.10, 2.14, 2.16) proves it holds across versions (test C10).
 
@@ -508,6 +530,9 @@ Not available from M0 and therefore not produced: a per-step event, steps per se
 - **Critical (fsynced):** `run.*`, `checkpoint.saved`, `control.*`, `resume.env_mismatch`, and any `training.metrics` carrying `val_loss`. The last item clarifies ADR-0004 so validation results are never dropped.
 - Inside one append, the effect's event comes first and `control.completed` second (journal order, `tests/reference/journal.py`).
 - Every attempt begins with `run.started`, except an attempt that fails preflight, which begins with `run.failed`.
+- Inside that journal batch, `checkpoint.saved` precedes its command's `control.completed`. The shared append is ordered and durable, not crash-atomic; recovery follows ADR-0003.
+- Recovered `control.completed` events follow `run.started` and precede newly read/processed controls. Do not move an acknowledged command file before its reconciliation append is durable.
+- A command checkpoint-publication failure has no successful `checkpoint.saved` event. As ADR-0003 requires, report `run.failed` with that command's ID, then `control.completed` with outcome `failed`. This is not a successful/done completion. For unrelated failures, `cmd_id` remains null.
 - Timestamps UTC with `Z`. Non-finite values are `null` with `nonfinite: true`.
 - **Library mode** (this milestone): a writer failure or stall makes `fit()` raise `E_TELEMETRY_WRITE` within the deadline. It must **not** call `os._exit` (that would kill a notebook kernel) and does not join the stuck thread. The hard-exit timer from ADR-0004 belongs to the M4 worker entry.
 - `psutil` is used only for the worker's own `compute.metrics` and the preflight memory warning. Training works identically without it (J-tests). Daemon-side resource monitoring is Rust, M5.
@@ -523,11 +548,11 @@ Metadata, spec and config validate; M1's validation passes **[M3-0]**; dataset e
 |---|---|---|---|
 | `E_RUN_LOCKED` | Another process holds the run | 40 | None |
 | `E_EVENT_LOG_CORRUPT` | Mid-file damage, sequence gap or regression | 21 | None |
-| `E_RUN_NOT_FRESH`, `E_RUN_COMPLETED` | API misuse | 2 | None |
+| `E_RUN_NOT_FRESH`, `E_RUN_COMPLETED`, `E_CHECKPOINT_NOT_FOUND` when resume has no candidate | API misuse before attempt establishment | 2 | None |
 | `E_CONFIG_INVALID`, `E_SPEC_INVALID` | Invalid run files (before the log opens) or failed M1 validation (after) | 2 | After step 4 only |
 | `E_SPEC_MISMATCH`, `E_CONFIG_MISMATCH`, `E_DATASET_MISMATCH` | Section 10.4 | 2 | `run.failed` |
 | `E_DATASET_MISSING`, `E_DATASET_TOO_SMALL`, `E_DATASET_TOO_LARGE` | Preflight | 2 | `run.failed` |
-| `E_CHECKPOINT_NOT_FOUND`, `_NOT_RESUMABLE`, `_UNSUPPORTED`, `_MISMATCH`, `_CORRUPT` | Section 10 | 30 | `run.failed` |
+| `E_CHECKPOINT_NOT_RESUMABLE`, `E_CHECKPOINT_UNSUPPORTED`, `E_CHECKPOINT_MISMATCH`, `E_CHECKPOINT_CORRUPT` for an existing candidate | Latest-candidate verification/preflight (section 10); message identifies candidate and reason | 30 | `run.failed` |
 | `E_CHECKPOINT_WRITE` | Disk full or I/O error while saving; temp folder removed; `cmd_id` set if a command caused it | 30 | `run.failed` |
 | `E_NONFINITE` | 8.6 | 1 | metrics (`nonfinite`), `run.failed` |
 | `E_OUT_OF_MEMORY` | `MemoryError`, or a torch allocation `RuntimeError` recognised by its message (a heuristic). The message advises a smaller batch | 1 | `run.failed` |
@@ -538,13 +563,15 @@ Metadata, spec and config validate; M1's validation passes **[M3-0]**; dataset e
 
 ### 12.3 Recovery
 - **Process killed:** the next attempt repairs the log, closes open promises (ADR-0003 rules, including proof of success or failure), removes orphan temp folders and resumes from the newest verified checkpoint.
+- After repair, the next successful attempt reconciles every verified checkpoint whose matching `checkpoint.saved` event is absent, after `run.started`. Reconciliation is keyed by run identity, path/step and manifest hash and is idempotent. A preflight failure defers reconciliation.
 - **Interrupted checkpoint write:** a temp or manifest-less directory is ignored and cleaned. The previous checkpoint stays valid.
 - **Partial event log:** the torn tail is kept in `events.torn-<attempt>.bin` and cut (ADR-0004).
 - **Missing dataset:** `E_DATASET_MISSING` tells the user to pass `dataset_dir=`, or move the dataset to the stored path.
 
 ### 12.4 In-process control
 - `control.py` implements ADR-0003's classification, ordering and conflict rules for all four commands and must pass all 20 control vectors. Only stop and `checkpoint_now` are reachable in M3 (pause and resume are wired in M4).
-- Stop sequence: `control.ack` → `run.stopping` → leave the loop → checkpoint if requested → `checkpoint.saved` → `run.stopped` plus `control.completed` in one append. A requested `checkpoint_now` follows the same journal order.
+- Stop sequence: `control.ack` → `run.stopping` → leave the loop → checkpoint if requested (reusing a verified checkpoint at the same step) → `checkpoint.saved` if newly published → `run.stopped` plus `control.completed` in one append, in that order. If the stop checkpoint fails, use ADR-0003's `run.failed` with `cmd_id` then failed `control.completed`. A requested `checkpoint_now` with a newly published checkpoint submits `checkpoint.saved` then `control.completed` together via `EventWriter.critical(*events)`. If it reuses a recent checkpoint or is coalesced, apply ADR-0003's no-op ack semantics; do not save twice.
+- **Final optimizer-step boundary:** after completing `length.max_steps`, perform one final control drain before terminal completion. Treat the control state as `COMPLETED` for this drain, so observed commands receive the M0 `control.ack` result `rejected` before `run.completed`; do not apply them as `RUNNING` or label them no-ops. They have no `control.completed` because they were not applied. Completion wins and no control-triggered save occurs; the required final checkpoint is reused or saved once by the normal final-checkpoint rule. Commands arriving after this final drain remain unacknowledged in M3's in-process queue. No ordinary event follows `run.completed`.
 - **SIGINT:** while `fit()` or `resume()` runs on the main thread, a handler sets a stop flag and is removed afterwards. The loop stops at the next step boundary with `cmd_id: null` and no `control.ack`; the call returns `STOPPED`. A second Ctrl+C restores the previous handler and raises `KeyboardInterrupt` at once with no checkpoint (the guard still restores RNG and settings; log recovery covers the rest). Off the main thread, no handler is installed; use `InProcessControl`.
 - No `heartbeat.json` in M3.
 
@@ -553,7 +580,7 @@ Metadata, spec and config validate; M1's validation passes **[M3-0]**; dataset e
 ### 13.1 What M3 builds [MUST]
 A small `Runtime` (in `runtime.py`) owns: the device (always CPU), dtype (fp32), thread and determinism settings with restoration, the RNG guard, and a memory query. All code that moves tensors or models uses it. The rules:
 
-- No device or dtype string literal appears outside `runtime.py` (checked by a test).
+- In M3-owned product code, no device or training dtype string literal appears outside `runtime.py`. Existing M1 code and ModelSpec declarations retain their current CPU, fp32, and integer-input contracts and are exempt.
 - Checkpoints load to CPU first and then move through `Runtime`.
 - `manifest.environment.device` and `run.started.device` come from `Runtime`.
 - `rng.json` keeps the empty CUDA list. M3 never initializes CUDA.
@@ -588,6 +615,7 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 | A8 | Ten hand-computed schedule values, including warmup edge and last step | Equal |
 | A9 | Parameter groups: tied weight once; decay split by `ndim` | As specified |
 | A10 | Injected NaN loss and infinite gradient | No update, `nonfinite` metrics, `run.failed`, no checkpoint; earlier checkpoint resumable |
+| A11 | Injected non-finite validation loss | `val_loss: null`, `nonfinite: true`, `run.failed` with `E_NONFINITE`; no `run.completed` or checkpoint |
 
 ### B. Sampler
 | ID | Test | Expected |
@@ -635,6 +663,7 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 | E7 | Two consecutive runs in one process | Neither affects the other or the caller |
 | E8 | Checkpointed RNG equals an uninterrupted run's state at that step | Equal |
 | E9 | Caller threading and determinism settings before and after | Equal |
+| E10 | Concurrent Trainers on different runs in one process | Second lifecycle fails immediately; process globals are restored by the first |
 
 ### F. Events and control
 | ID | Test | Expected |
@@ -648,6 +677,11 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 | F7 | Writer failure in library mode | `fit()` raises `E_TELEMETRY_WRITE`; the test process survives |
 | F8 | Metrics with `val_loss` survive a full queue | Never dropped |
 | F9 | The Rust probe (`eventlog-probe scan strict`) on a real M3 log | `clean`, same last seq (skipped without cargo) |
+| F10 | Recovery completions after preflight and after `run.started`; preflight failure defers them | Ordering and retry match ADR-0003; no duplicate completion |
+| F11 | Missing checkpoint event after publication, then restart; repeated reconciliation | One matching `checkpoint.saved` with `reconciled: true`; idempotent by run/path/step/manifest hash |
+| F12 | `checkpoint_now` event batch and injected publication, writer and retention failures | Saved/completed order and failure outcome match sections 10.3 and 12.2; published checkpoint remains valid |
+| F13 | Periodic/final/stop/command triggers at one step and existing exact-step checkpoint | At most one save; verified checkpoint reused; invalid checkpoint never overwritten |
+| F14 | Commands in the final-step drain and commands arriving after it | Observed commands are rejected before `run.completed`; later in-process commands remain unacknowledged |
 
 ### G. Process and failure
 | ID | Test | Expected |
@@ -657,15 +691,16 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 | G3 | Two processes on one run; kill the holder | Second gets `E_RUN_LOCKED`; the lock is free after the kill |
 | G4 | Missing dataset, fingerprint mismatch, invalid spec, `device` other than `cpu` | Right errors and event rules |
 | G5 | Simulated out-of-memory | `E_OUT_OF_MEMORY` |
-| G6 | Corrupt newest checkpoint | `E_CHECKPOINT_CORRUPT`, no fallback; explicit older step works |
+| G6 | Corrupt latest checkpoint candidate | `E_CHECKPOINT_CORRUPT` identifies the candidate; no fallback; after the caller quarantines/deletes it, a fresh `resume()` selects and verifies the latest remaining candidate |
 | G7 | Disk full during a stop checkpoint | `run.failed` with the command's `cmd_id` |
 | G8 | Event log with torn tail, then a corrupt log | Repaired; refused |
+| G9 | No checkpoint candidate; completed run; reused Trainer; fresh run after preflight failure | Caller errors write no event/attempt; preflight failure leaves `fit()` retryable |
 
 ### H. Device and extensibility
 | ID | Test | Expected |
 |---|---|---|
 | H1 | Schema rejects `cuda`, `mps`, `auto`; accepts `cpu` | Pass |
-| H2 | Scan of product code: no device or dtype literal outside `runtime.py` | Pass |
+| H2 | Scan M3-owned product code: no device or training dtype literals outside `training/runtime.py`. Existing M1 code and ModelSpec declarations retain their current CPU, fp32, and integer-input contracts and are exempt. M3 code must use the runtime module for device and training dtype behavior | Pass |
 | H3 | `manifest.environment.device` and `run.started.device` equal the runtime's | Pass |
 | H4 | Full suite with `CUDA_VISIBLE_DEVICES=""` | Pass |
 
@@ -717,13 +752,13 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 |---|---|---|
 | **M3-0** | Inspection and spikes, no product code (section 19) | Report delivered; blockers resolved |
 | M3-1 | `train-config.v1.json`, fixtures, `TrainConfig`, fingerprint | Document tests; contract suite green |
-| M3-2 | `runtime.py` with the RNG guard and settings restoration | E-tests that need no trainer; H2 |
+| M3-2 | Sampler and dataset access | A1, B1–B6 |
 | M3-3 | Event writer, log repair, journal recovery, control state machine | F4–F6, F8 |
 | M3-4 | `runs`: create, open, lock, attempt | G3 and part of G4 |
-| M3-5 | Sampler and dataset access | A1, B1–B6 |
+| M3-5 | `runtime.py` with the RNG guard and settings restoration | E-tests that need no trainer; H2 |
 | M3-6 | Optimizer, schedule, step, evaluation, without events or checkpoints | A2–A10, D5 |
 | M3-7 | Checkpoint save, verify, load, RNG | C1–C11 |
-| M3-8 | `Trainer`: events, checkpoints, resume, stop, failure | D1–D4, E1–E9, F1–F3, F7, G1, G4–G8 |
+| M3-8 | `Trainer`: single-use lifecycle, latest-only resume, checkpoint/event reconciliation, stop, failure, process-wide guard | D1–D4, E1–E10, F1–F14, G1, G4–G9 |
 | M3-9 | Process-level tests; Tier 1 tolerance; Windows and Linux runs | D3, D4, G2, G3 |
 | M3-10 | Benchmark, report, final ADR, guide, `STATUS.md` | Section 15 report committed |
 
@@ -733,23 +768,23 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 |---|---|---|---|
 | R01 | CPU FP32 training of an M1 model on an M2 dataset | MUST | A2, A3, D5 |
 | R02 | Schema accepts only `cpu` and `fp32` | MUST | H1 |
-| R03 | No device literals outside `runtime.py`; no GPU advertising | MUST | H2, H3, document review |
+| R03 | No device or training dtype literals in M3-owned code outside `runtime.py`; no GPU advertising | MUST | H2, H3, document review |
 | R04 | Input and target alignment | MUST | A1, A2 |
 | R05 | Deterministic sampler, platform-independent order | MUST | B1–B3 |
 | R06 | 2^26-window limit with a guard before allocation | MUST | B4, B5 |
 | R07 | AdamW, SGD; two parameter groups; tied weights once | MUST | A9, C10, C11 |
 | R08 | Schedules, clipping, accumulation | MUST | A6–A8 |
 | R09 | Validation has no side effects and is token-weighted | MUST | A4, A5 |
-| R10 | Non-finite values fail the run cleanly | MUST | A10 |
+| R10 | Non-finite training or validation values fail the run cleanly | MUST | A10, A11 |
 | R11 | Atomic checkpoint save; manifest last; orphan cleanup | MUST | C6, C7 |
-| R12 | Hostile-input verification; no silent fallback | MUST | C2, C3, G6 |
+| R12 | Hostile-input verification; latest-only resume with no silent fallback | MUST | C2, C3, G6 |
 | R13 | Resumable versus weights-only distinction | MUST | C5 |
 | R14 | Tier 0 bit-identical resume | MUST | D1–D5 |
-| R15 | Caller RNG untouched on every exit path | MUST | E1–E9 |
-| R16 | Events only through M0 contracts; single durable writer | MUST | F1–F4, F8 |
-| R17 | Log repair and journal recovery at startup | MUST | F6, G8 |
+| R15 | Caller RNG untouched on every exit path; one Trainer lifecycle per process | MUST | E1–E10 |
+| R16 | Events only through M0 contracts; single durable writer; idempotent checkpoint and journal reconciliation | MUST | F1–F4, F8, F10–F12 |
+| R17 | Log repair and deferred journal recovery at startup | MUST | F6, F10, G8 |
 | R18 | In-process stop, `checkpoint_now`, Ctrl+C; control vectors pass | MUST | F5, F6, G2 |
-| R19 | Failure table implemented with codes and events | MUST | G4–G7 |
+| R19 | Failure table implemented with codes and events | MUST | A11, G4–G7, G9 |
 | R20 | `run.lock` prevents two workers | MUST | G3 |
 | R21 | Library mode never hard-exits the process | MUST | F7 |
 | R22 | Core training works without `psutil` | MUST | J1 |
@@ -760,7 +795,7 @@ All tests use temporary directories, the tiny fixture spec (7,760 parameters) un
 | R27 | Benchmark report with the section 15 measurements | MUST | Report in repository |
 | R28 | `import neuronforge` free of torch; clear message otherwise | MUST | I3 |
 | R29 | ADRs, guide and `STATUS.md` updated | MUST | Review |
-| R30 | CUDA, AMP, compile, multi-process loading, pause/resume, CLI, fork, export | DEFERRED | Absence from the diff |
+| R30 | CUDA, AMP, compile, multi-process loading, pause/resume, CLI, rewind/fork, export | DEFERRED | Absence from the diff |
 
 **Acceptance.** M3 is accepted when: M3-0 is reported and no blocker remains; every MUST requirement is verified; tests pass on Linux (WSL2) and native Windows on this laptop, plus the version matrix for D, C10 and E; the earlier suites pass with no edits to them; no new core dependency was added; and you have reviewed the ADRs. Until the GitHub Actions matrix is green, describe M3 as "implemented, verified locally". I don't know the current state of CI for M0.
 
@@ -772,11 +807,11 @@ Do this before writing code. Report each answer; stop and ask if any answer in "
 | # | Question | If different |
 |---|---|---|
 | 1 | Exact names and signatures of compile, build, initialize and validate | Adapt names; keep the sequence |
-| 2 | `forward(ids)` returns logits of shape `(B, T, V)`? Does it accept explicit-attention mode? | Adapt the step |
+| 2 | Does `DecoderLM.forward(ids)` return logits shaped `(B, T, V)`? In this repository, attention implementation is selected by `spec["config"]["attention_impl"]` during `build(spec)`; `forward` accepts only `ids` and has no explicit-attention argument. | Adapt the training step to this API without changing M1. |
 | 3 | Does `initialize` use the global torch RNG or its own generator? | Order stays: initialize, then seed |
 | 4 | Any non-persistent buffers? Are tied weights tied by `build` or by `initialize`? | Spec says which |
 | 5 | Is the model `forward` safe under strict deterministic algorithms on CPU (SDPA and explicit)? | Blocker (spike S2) |
-| 6 | Config class style (dataclass or pydantic); is PyYAML a runtime dependency? | Follow M1; decides R24 |
+| 6 | M1 exposes dictionary-based config functions (`validate_config(c)` and `compile_spec(config)`); it has no config class. PyYAML is a development dependency only, not a runtime dependency. | M3 defines its own `TrainConfig`; JSON is required and YAML remains optional only if PyYAML becomes an existing runtime dependency. |
 
 ### 19.2 M2 interfaces
 | # | Question | If different |
@@ -790,7 +825,7 @@ Do this before writing code. Report each answer; stop and ask if any answer in "
 ### 19.3 Repository and M0
 | # | Question | If different |
 |---|---|---|
-| 12 | Are the M0 schemas, reference models and fixtures present exactly as in this conversation (231 contract tests pass)? | Report differences; this spec assumes them |
+| 12 | Are the M0 schemas, reference models and fixtures present? Run `pytest --collect-only -q tests/test_contracts.py tests/test_crash_recovery.py` and report the collected count and actual test result. The current repository collects 261 tests; `docs/STATUS.md` reports 260 passed, 1 skipped. | Report differences; this spec assumes them |
 | 13 | Project layout: where do `runs/` and run-id generation live? | Reuse |
 | 14 | Where do canonical-JSON hashing and ULID generation live? | Reuse |
 | 15 | Is there a protected-file list or hash test for M0–M2? | Create one for I2 |
